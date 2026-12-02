@@ -1,0 +1,333 @@
+@import 'tailwindcss';
+@import '../../vendor/livewire/flux/dist/flux.css';
+
+@source '../views';
+@source '../../app/Modules/*/resources/views';
+@source '../../app/Modules/*/Livewire';
+@source '../../app/Modules/*/Enums';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../vendor/livewire/flux-pro/stubs/**/*.blade.php';
+@source '../../vendor/livewire/flux/stubs/**/*.blade.php';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * FunAsia brand tokens (master plan, section 6).
+ * Colours sampled from the FunAsiA logo's vertical gradient.
+ */
+@theme {
+    --font-sans: 'Noto Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    /* Headlines and section titles only. */
+    --font-display: 'Rozha One', ui-serif, Georgia, serif;
+
+    /* Brand */
+    --color-brand-red: #E31E24;
+    --color-brand-red-dark: #B9161B;
+    --color-brand-orange: #EE8030;
+    --color-brand-saffron: #F4B136;
+    --color-brand-coral: #FF7A6B; /* red tuned for text on dark backgrounds */
+
+    /* Trust green: verified badges only. */
+    --color-trust: #2F7D4F;
+    --color-trust-soft: #E5F2EA;
+
+    /* Warm neutrals replace Flux's cold zinc greys across every component. */
+    --color-zinc-50: #FBF8F4;  /* surface: warm off-white */
+    --color-zinc-100: #F5F1EC;
+    --color-zinc-200: #E8E2DB;
+    --color-zinc-300: #D6CFC7;
+    --color-zinc-400: #A89F96;
+    --color-zinc-500: #7A7068;
+    --color-zinc-600: #5A514A;
+    --color-zinc-700: #443C36;
+    --color-zinc-800: #2B2421;
+    --color-zinc-900: #1E1916; /* ink: deep warm charcoal */
+    --color-zinc-950: #120E0C;
+
+    /* Flux accent = solid brand red (white text on it passes WCAG AA, 4.7:1). */
+    --color-accent: var(--color-brand-red);
+    --color-accent-content: var(--color-brand-red);
+    --color-accent-foreground: var(--color-white);
+
+    --radius-card: 12px;
+}
+
+@layer theme {
+    .dark {
+        --color-accent: var(--color-brand-red);
+        --color-accent-content: var(--color-brand-coral);
+        --color-accent-foreground: var(--color-white);
+    }
+}
+
+@utility bg-brand-gradient {
+    background-image: linear-gradient(to bottom, var(--color-brand-saffron), var(--color-brand-orange) 45%, var(--color-brand-red));
+}
+
+@utility text-brand-gradient {
+    background-image: linear-gradient(to bottom, var(--color-brand-saffron), var(--color-brand-orange) 45%, var(--color-brand-red));
+    background-clip: text;
+    color: transparent;
+}
+
+@layer base {
+
+    *,
+    ::after,
+    ::before,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--color-gray-200, currentColor);
+    }
+}
+
+[data-flux-field]:not(ui-radio, ui-checkbox) {
+    @apply grid gap-2;
+}
+
+[data-flux-label] {
+    @apply  !mb-0 !leading-tight;
+}
+
+input:focus[data-flux-control],
+textarea:focus[data-flux-control],
+select:focus[data-flux-control] {
+    @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
+}
+
+/* \[:where(&)\]:size-4 {
+    @apply size-4;
+} */
+
+/* ------------------------------------------------------------------------
+ * Motion layer (research doc, "Motion design"). JS adds the choreography
+ * (resources/js/motion.js); CSS owns page transitions and micro-interactions.
+ * ---------------------------------------------------------------------- */
+
+[x-cloak] {
+    display: none !important;
+}
+
+/* Page-to-page morphs in supporting browsers; others simply navigate. */
+@view-transition {
+    navigation: auto;
+}
+
+::view-transition-old(root) {
+    animation: fa-page-out 220ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+::view-transition-new(root) {
+    animation: fa-page-in 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* A listing photo grows from its card into the gallery (view-transition-name set inline). */
+::view-transition-group(*) {
+    animation-duration: 420ms;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes fa-page-out {
+    to { opacity: 0; transform: translateY(-8px); }
+}
+
+@keyframes fa-page-in {
+    from { opacity: 0; transform: translateY(14px); }
+}
+
+/* Hero: a slow-moving mesh of the logo's colours. */
+.fa-mesh {
+    position: absolute;
+    inset: -20%;
+    background:
+        radial-gradient(38% 42% at 18% 28%, color-mix(in oklab, var(--color-brand-saffron) 55%, transparent), transparent 70%),
+        radial-gradient(34% 40% at 82% 22%, color-mix(in oklab, var(--color-brand-red) 38%, transparent), transparent 70%),
+        radial-gradient(40% 44% at 62% 82%, color-mix(in oklab, var(--color-brand-orange) 42%, transparent), transparent 70%);
+    filter: blur(40px);
+    animation: fa-mesh 18s ease-in-out infinite alternate;
+    pointer-events: none;
+}
+
+@keyframes fa-mesh {
+    0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+    50% { transform: translate3d(3%, -2%, 0) rotate(8deg) scale(1.06); }
+    100% { transform: translate3d(-3%, 2%, 0) rotate(-6deg) scale(1); }
+}
+
+/* Cards lift toward the pointer. */
+.fa-card {
+    transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 280ms ease, border-color 200ms ease;
+    will-change: transform;
+}
+
+.fa-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 40px -18px rgb(227 30 36 / 0.35);
+}
+
+.fa-card:active {
+    transform: translateY(-1px) scale(0.99);
+}
+
+.fa-card img {
+    transition: transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.fa-card:hover img {
+    transform: scale(1.06);
+}
+
+/* Buttons press in. */
+[data-flux-button]:active,
+.fa-press:active {
+    transform: scale(0.97);
+}
+
+/* In-page links (#section) stop below the sticky header (one row on phones, two from md). */
+html {
+    scroll-padding-top: 5rem;
+}
+
+@media (min-width: 768px) {
+    html {
+        scroll-padding-top: 8rem;
+    }
+}
+
+/* Header slims down once the page scrolls. */
+[data-shrink-header] {
+    transition: box-shadow 250ms ease, background-color 250ms ease;
+}
+
+[data-shrink-header] .fa-header-row {
+    transition: height 250ms ease;
+}
+
+[data-shrink-header].is-scrolled {
+    box-shadow: 0 10px 30px -20px rgb(30 25 22 / 0.35);
+}
+
+[data-shrink-header].is-scrolled .fa-header-row {
+    height: 3.5rem;
+}
+
+/* Waiting: shimmering skeletons instead of spinners. */
+.fa-skeleton {
+    background: linear-gradient(90deg, var(--color-zinc-100) 25%, var(--color-zinc-200) 37%, var(--color-zinc-100) 63%);
+    background-size: 400% 100%;
+    animation: fa-shimmer 1.4s ease infinite;
+}
+
+@keyframes fa-shimmer {
+    from { background-position: 100% 50%; }
+    to { background-position: 0 50%; }
+}
+
+/* "LIVE" pulse. */
+.fa-live-dot {
+    position: relative;
+}
+
+.fa-live-dot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background: inherit;
+    animation: fa-ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes fa-ping {
+    75%, 100% { transform: scale(2.4); opacity: 0; }
+}
+
+/* New chat messages pop in (existing ones keep their DOM nodes, so only new ones animate). */
+.fa-bubble-in {
+    animation: fa-bubble-in 320ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+
+@keyframes fa-bubble-in {
+    from { opacity: 0; transform: translateY(10px) scale(0.96); }
+}
+
+/* Radio equaliser bars. */
+.fa-eq {
+    height: 40%;
+    animation: fa-eq 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes fa-eq {
+    from { height: 15%; }
+    to { height: 70%; }
+}
+
+/* Banner photos drift very slowly, like a film opening. */
+.fa-ken-burns {
+    transform-origin: 60% 40%;
+    animation: fa-ken-burns 24s ease-in-out infinite alternate;
+}
+
+@keyframes fa-ken-burns {
+    from { transform: scale(1.02); }
+    to { transform: scale(1.12) translateX(-1.5%); }
+}
+
+/* Category icons do a small hop on hover. */
+.fa-hop {
+    transition: transform 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.group:hover .fa-hop {
+    transform: translateY(-4px) rotate(-6deg) scale(1.08);
+}
+
+/* Gradient text sweeps slowly. */
+.fa-sheen {
+    background-size: 200% 100%;
+    animation: fa-sheen 6s ease-in-out infinite alternate;
+}
+
+@keyframes fa-sheen {
+    from { background-position: 0% 50%; }
+    to { background-position: 100% 50%; }
+}
+
+/* Keep content clear of the phone's home bar and our bottom tab bar. */
+.fa-safe-bottom {
+    padding-bottom: calc(env(safe-area-inset-bottom) + 4.5rem);
+}
+
+@media (min-width: 768px) {
+    .fa-safe-bottom {
+        padding-bottom: 0;
+    }
+}
+
+/* Respect "reduce motion" everywhere, not only in JS. */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    @view-transition {
+        navigation: none;
+    }
+}
+
+
+/* Arrows point the way you read. */
+[dir='rtl'] .fa-flip-rtl {
+    transform: scaleX(-1);
+}
+
+/* Guide text written in Markdown. */
+.fa-prose p + p, .fa-prose p + ul, .fa-prose ul + p { margin-top: 0.75rem; }
+.fa-prose ul { list-style: disc; padding-inline-start: 1.25rem; }
+.fa-prose li + li { margin-top: 0.25rem; }
+.fa-prose a { color: var(--color-brand-red); font-weight: 500; text-decoration: underline; text-underline-offset: 2px; }
+.fa-prose strong { font-weight: 600; }

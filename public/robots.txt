@@ -1,0 +1,12 @@
+User-agent: *
+Disallow: /admin
+Disallow: /settings
+Disallow: /inbox
+Disallow: /billing
+Disallow: /alerts
+Disallow: /dashboard
+Disallow: /post
+Disallow: /location
+Disallow: /livewire
+
+Sitemap: https://funasia.net/sitemap.xml

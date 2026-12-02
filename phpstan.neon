@@ -1,0 +1,29 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+    - vendor/nesbot/carbon/extension.neon
+
+parameters:
+    paths:
+        - app/
+        - bootstrap/app.php
+        - config/
+        - database/
+        - routes/
+
+    level: 7
+
+    # Module migrations live in each module, so Larastan needs to be told where
+    # to read table columns from. Add each new module here.
+    databaseMigrationsPath:
+        - database/migrations
+        - app/Modules/Geo/Database/Migrations
+        - app/Modules/Taxonomy/Database/Migrations
+        - app/Modules/Listings/Database/Migrations
+        - app/Modules/Messaging/Database/Migrations
+        - app/Modules/Trust/Database/Migrations
+        - app/Modules/Hub/Database/Migrations
+        - app/Modules/Businesses/Database/Migrations
+        - app/Modules/Community/Database/Migrations
+        - app/Modules/Billing/Database/Migrations
+        - app/Modules/Legal/Database/Migrations
+        - app/Modules/Sponsors/Database/Migrations
