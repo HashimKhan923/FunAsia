@@ -14,6 +14,7 @@ use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use UnitEnum;
 
 /**
  * Company, landlord and dealer pages. "Verified" is given only after staff check the
@@ -27,9 +28,11 @@ class ProProfileResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBriefcase;
 
-    protected static ?string $navigationLabel = 'Pro pages';
+    protected static string|UnitEnum|null $navigationGroup = 'Earnings';
 
-    protected static ?int $navigationSort = 10;
+    protected static ?string $navigationLabel = 'Company pages';
+
+    protected static ?int $navigationSort = 4;
 
     public static function getNavigationBadge(): ?string
     {

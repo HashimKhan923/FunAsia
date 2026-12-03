@@ -13,6 +13,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use UnitEnum;
 
 /** Who did what in the admin panel (read-only, super admins only). */
 class StaffActivityResource extends Resource
@@ -23,11 +24,13 @@ class StaffActivityResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;
 
+    protected static string|UnitEnum|null $navigationGroup = 'Settings';
+
     protected static ?string $navigationLabel = 'Activity log';
 
     protected static ?string $modelLabel = 'activity';
 
-    protected static ?int $navigationSort = 91;
+    protected static ?int $navigationSort = 3;
 
     public static function canCreate(): bool
     {

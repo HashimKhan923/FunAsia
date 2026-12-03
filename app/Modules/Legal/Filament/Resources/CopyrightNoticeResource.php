@@ -14,6 +14,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use UnitEnum;
 
 /**
  * DMCA notices. Staff remove the material (from the Ads or Reports queue), then mark the
@@ -25,9 +26,11 @@ class CopyrightNoticeResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentText;
 
+    protected static string|UnitEnum|null $navigationGroup = 'Legal and safety';
+
     protected static ?string $navigationLabel = 'Copyright notices';
 
-    protected static ?int $navigationSort = 8;
+    protected static ?int $navigationSort = 1;
 
     public static function getNavigationBadge(): ?string
     {

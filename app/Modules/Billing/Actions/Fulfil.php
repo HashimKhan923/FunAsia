@@ -10,6 +10,7 @@ use App\Modules\Businesses\Contracts\BusinessPlans;
 use App\Modules\Businesses\Contracts\Leads;
 use App\Modules\Community\Contracts\Tickets;
 use App\Modules\Listings\Contracts\ListingPromoter;
+use App\Modules\Radio\Contracts\RadioAds;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 
@@ -49,6 +50,8 @@ class Fulfil
                 app(Leads::class)->unlock($purchase->subject_id, 'purchase');
             } elseif ($purchase->kind === 'ticket') {
                 app(Tickets::class)->issue($purchase->subject_id, $purchase->id);
+            } elseif ($purchase->kind === 'radio') {
+                app(RadioAds::class)->markPaid($purchase->subject_id);
             } elseif ($purchase->kind === 'posting') {
                 $this->listings->submitPaidDraft($purchase->subject_id);
             } elseif ($purchase->kind === 'pack') {

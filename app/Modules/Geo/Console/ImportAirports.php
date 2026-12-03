@@ -5,6 +5,8 @@ namespace App\Modules\Geo\Console;
 use App\Modules\Geo\Models\Airport;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Http;
+use SplFileObject;
+use SplTempFileObject;
 use Throwable;
 
 /**
@@ -21,21 +23,25 @@ class ImportAirports extends Command
 
     public function handle(): int
     {
+        // Read the 80,000-row file line by line: loading it whole needs more memory than shared hosts allow.
         try {
-            $csv = $this->option('file')
-                ? (string) file_get_contents((string) $this->option('file'))
-                : Http::timeout(120)->withUserAgent('FunAsia.net airport importer')->get(self::SOURCE)->throw()->body();
+            if ($this->option('file')) {
+                $csv = new SplFileObject((string) $this->option('file'));
+            } else {
+                $csv = new SplTempFileObject;
+                $csv->fwrite(Http::timeout(120)->withUserAgent('FunAsia.net airport importer')->get(self::SOURCE)->throw()->body());
+                $csv->rewind();
+            }
         } catch (Throwable $e) {
             $this->error('Could not download OurAirports data: '.$e->getMessage());
 
             return self::FAILURE;
         }
 
-        $rows = array_map('str_getcsv', preg_split('/\r\n|\n|\r/', trim($csv)) ?: []);
-        $header = array_shift($rows) ?? [];
+        $header = $csv->fgetcsv(escape: '\\') ?: [];
         $saved = 0;
 
-        foreach ($rows as $row) {
+        while (! $csv->eof() && is_array($row = $csv->fgetcsv(escape: '\\'))) {
             if (count($row) !== count($header)) {
                 continue;
             }

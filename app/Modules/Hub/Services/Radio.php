@@ -2,18 +2,22 @@
 
 namespace App\Modules\Hub\Services;
 
+use App\Modules\Radio\Contracts\Stations;
+
 /**
- * FunAsia Radio: only FunAsia's own stations, listed in config/funasia.php (radio.stations).
+ * FunAsia Radio: only FunAsia's own stations, added in /admin → Stations (or in config/funasia.php, radio.stations).
  * Streams must be https, because browsers block plain-http audio on an https site.
  */
 class Radio
 {
+    public function __construct(private readonly Stations $managed) {}
+
     /**
      * @return list<array{id: string, name: string, stream: string, logo: string|null, genre: string|null, description: string|null}>
      */
     public function stations(): array
     {
-        $list = [];
+        $list = $this->managed->active();
         foreach ((array) config('funasia.radio.stations', []) as $i => $station) {
             $stream = (string) ($station['stream'] ?? '');
             if (! str_starts_with($stream, 'https://')) {

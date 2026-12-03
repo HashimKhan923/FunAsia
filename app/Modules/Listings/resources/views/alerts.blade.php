@@ -1,8 +1,8 @@
-<x-layouts::public :title="__('My alerts')">
-    <x-page-hero compact icon="bell-alert" tone="amber" :title="__('My alerts')">
+<x-layouts::app :title="__('My alerts')">
+    <x-portal-heading icon="bell-alert" tone="amber" :title="__('My alerts')">
         {{ __('We email you new matches once a day. Set an alert from any search or category page.') }}
-    </x-page-hero>
-    <div class="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+    </x-portal-heading>
+    <div class="max-w-3xl pb-10">
 
         @if (session('status'))
             <div class="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-200">{{ session('status') }}</div>
@@ -42,4 +42,4 @@
             </ul>
         @endif
     </div>
-</x-layouts::public>
+</x-layouts::app>

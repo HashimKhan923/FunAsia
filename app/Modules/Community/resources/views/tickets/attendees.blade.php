@@ -1,5 +1,5 @@
-<x-layouts::public :title="__('Attendees')">
-    <div class="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+<x-layouts::app :title="__('Attendees')">
+    <div class="max-w-3xl pb-10">
         <a href="{{ route('tickets.organiser') }}" class="text-sm text-zinc-500 hover:text-brand-red">← {{ __('Sell tickets') }}</a>
         <h1 data-hero-title class="mt-2 font-display text-4xl">{{ $type->name }}</h1>
         <p class="mt-1 text-zinc-600 dark:text-zinc-300">{{ __(':sold of :total sold', ['sold' => $type->sold, 'total' => $type->quantity]) }}</p>
@@ -23,4 +23,4 @@
             @endforelse
         </ul>
     </div>
-</x-layouts::public>
+</x-layouts::app>

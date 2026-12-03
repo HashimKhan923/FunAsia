@@ -5,11 +5,13 @@ namespace App\Modules\Billing;
 use App\Modules\Billing\Console\FeaturedGuarantee;
 use App\Modules\Billing\Console\GrantPlusBumpsCommand;
 use App\Modules\Billing\Contracts\Credits;
+use App\Modules\Billing\Contracts\OfflinePayments;
 use App\Modules\Billing\Contracts\PaymentGateway;
 use App\Modules\Billing\Contracts\Payouts;
 use App\Modules\Billing\Http\Controllers\ConnectController;
 use App\Modules\Billing\Listeners\RewardsListener;
 use App\Modules\Billing\Services\BillingPersonalData;
+use App\Modules\Billing\Services\OfflinePaymentLog;
 use App\Modules\Billing\Services\StripeGateway;
 use App\Modules\Billing\Services\TestGateway;
 use App\Modules\Billing\Services\Wallet;
@@ -32,6 +34,7 @@ class BillingServiceProvider extends ModuleServiceProvider
     {
         $this->app->tag([BillingPersonalData::class], PersonalData::TAG);
         $this->app->bind(Credits::class, Wallet::class);
+        $this->app->bind(OfflinePayments::class, OfflinePaymentLog::class);
         $this->app->bind(Payouts::class, ConnectController::class);
         $this->app->bind(PaymentGateway::class, fn () => filled(config('funasia.billing.stripe.secret'))
             ? new StripeGateway

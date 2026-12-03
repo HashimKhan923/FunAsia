@@ -13,6 +13,7 @@ use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use UnitEnum;
 
 /**
  * INFORM Consumers Act. Before verifying, staff collect by email: legal name, address,
@@ -24,9 +25,11 @@ class HighVolumeSellerResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedIdentification;
 
-    protected static ?string $navigationLabel = 'High-volume sellers';
+    protected static string|UnitEnum|null $navigationGroup = 'Legal and safety';
 
-    protected static ?int $navigationSort = 9;
+    protected static ?string $navigationLabel = 'Large sellers to verify';
+
+    protected static ?int $navigationSort = 2;
 
     public static function getNavigationBadge(): ?string
     {

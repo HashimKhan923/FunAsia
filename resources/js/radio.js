@@ -11,6 +11,7 @@ export function radioPlayer() {
         playing: false,
         loading: false,
         error: '',
+        ad: null, // { name, url, stream, played } while a voice ad plays before a live station
         current: 0,
         duration: 0,
 
@@ -35,8 +36,12 @@ export function radioPlayer() {
                     if (at && at < (this.$refs.audio.duration || Infinity) - 15) this.$refs.audio.currentTime = at;
                 }
             });
-            this.$refs.audio.addEventListener('ended', () => { this.forget(); });
+            this.$refs.audio.addEventListener('ended', () => {
+                if (this.ad) { this.countAd(); this.startStream(); return; }
+                this.forget();
+            });
             this.$refs.audio.addEventListener('error', () => {
+                if (this.ad) { this.startStream(); return; } // a broken ad never blocks the radio
                 this.loading = false; this.playing = false; this.sync();
                 this.error = 'This station is not responding. Try another one.';
             });
@@ -44,9 +49,14 @@ export function radioPlayer() {
 
         play(station) {
             if (station && station.stream) {
-                if (this.station?.stream !== station.stream) this.$refs.audio.src = station.stream;
-                this.station = station;
-                try { localStorage.setItem('fa.radio', JSON.stringify(station)); } catch {}
+                const { ad, ...live } = station;
+                const changed = this.station?.stream !== live.stream || ! this.$refs.audio.src;
+                this.station = live;
+                try { localStorage.setItem('fa.radio', JSON.stringify(live)); } catch {}
+                if (changed) {
+                    this.ad = ad && this.adIsDue() ? ad : null;
+                    this.$refs.audio.src = this.ad ? this.ad.stream : live.stream;
+                }
             }
             if (!this.station) return;
             if (!this.$refs.audio.src) this.$refs.audio.src = this.station.stream;
@@ -55,6 +65,25 @@ export function radioPlayer() {
             this.loading = true;
             this.$refs.audio.play().catch(() => { this.loading = false; this.error = 'Tap play to start.'; });
             this.mediaSession();
+        },
+
+        /** At most one voice ad every 30 minutes per listener. */
+        adIsDue() {
+            try {
+                if (Date.now() - Number(localStorage.getItem('fa.radio.ad') || 0) < 30 * 60 * 1000) return false;
+                localStorage.setItem('fa.radio.ad', String(Date.now()));
+                return true;
+            } catch { return false; }
+        },
+
+        startStream() {
+            this.ad = null;
+            this.$refs.audio.src = this.station.stream;
+            this.$refs.audio.play().catch(() => { this.loading = false; this.error = 'Tap play to start.'; });
+        },
+
+        countAd() {
+            fetch(this.ad.played, { method: 'POST', headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]')?.content || '' } }).catch(() => {});
         },
 
         isEpisode() {
@@ -120,6 +149,7 @@ export function radioPlayer() {
             this.$refs.audio.pause();
             this.$refs.audio.removeAttribute('src');
             this.station = null;
+            this.ad = null;
             try { localStorage.removeItem('fa.radio'); } catch {}
         },
 

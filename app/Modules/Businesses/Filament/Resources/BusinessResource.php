@@ -15,6 +15,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use UnitEnum;
 
 /** The directory: verify owners' listings, hide bad ones. */
 class BusinessResource extends Resource
@@ -23,9 +24,11 @@ class BusinessResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingStorefront;
 
-    protected static ?string $navigationLabel = 'Directory';
+    protected static string|UnitEnum|null $navigationGroup = 'Directory';
 
-    protected static ?int $navigationSort = 4;
+    protected static ?string $navigationLabel = 'Businesses';
+
+    protected static ?int $navigationSort = 1;
 
     public static function table(Table $table): Table
     {

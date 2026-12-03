@@ -58,6 +58,19 @@ final class SiteSettings
         'funasia.billing.packs.feature_pack.price.USD' => ['Prices', 'Featured pack (US$)', 'money', ''],
         'funasia.billing.packs.feature_pack.price.CAD' => ['Prices', 'Featured pack (CA$)', 'money', ''],
 
+        // Voice ads on FunAsia Radio
+        'funasia.billing.radio.packages.starter.price.USD' => ['Radio ads', 'Starter, per week (US$)', 'money', ''],
+        'funasia.billing.radio.packages.starter.price.CAD' => ['Radio ads', 'Starter, per week (CA$)', 'money', ''],
+        'funasia.billing.radio.packages.starter.spots' => ['Radio ads', 'Starter: spots per week', 'int', ''],
+        'funasia.billing.radio.packages.standard.price.USD' => ['Radio ads', 'Standard, per week (US$)', 'money', ''],
+        'funasia.billing.radio.packages.standard.price.CAD' => ['Radio ads', 'Standard, per week (CA$)', 'money', ''],
+        'funasia.billing.radio.packages.standard.spots' => ['Radio ads', 'Standard: spots per week', 'int', ''],
+        'funasia.billing.radio.packages.premium.price.USD' => ['Radio ads', 'Premium, per week (US$)', 'money', ''],
+        'funasia.billing.radio.packages.premium.price.CAD' => ['Radio ads', 'Premium, per week (CA$)', 'money', ''],
+        'funasia.billing.radio.packages.premium.spots' => ['Radio ads', 'Premium: spots per week', 'int', ''],
+        'funasia.billing.radio.studio_fee.USD' => ['Radio ads', 'We record the voice (US$)', 'money', ''],
+        'funasia.billing.radio.studio_fee.CAD' => ['Radio ads', 'We record the voice (CA$)', 'money', ''],
+
         // Tickets
         'funasia.billing.tickets.fee_percent' => ['Tickets', 'Ticket service fee (%)', 'int', ''],
         'funasia.billing.tickets.fee_fixed.USD' => ['Tickets', 'Ticket fee per ticket (US$)', 'money', ''],

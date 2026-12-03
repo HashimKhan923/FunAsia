@@ -2,6 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         @include('partials.head')
+        <meta name="csrf-token" content="{{ csrf_token() }}">
     </head>
     <body class="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100">
         <flux:sidebar sticky collapsible="mobile" class="border-e border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
@@ -11,21 +12,34 @@
             </flux:sidebar.header>
 
             <flux:sidebar.nav>
-                <flux:sidebar.group :heading="__('Your ads')" class="grid">
-                    @php($unread = app(\App\Modules\Messaging\Contracts\Inbox::class)->unreadCount((int) auth()->id()))
-                    <flux:sidebar.item icon="chat-bubble-left-right" :href="route('inbox')" :current="request()->routeIs('inbox')" :badge="$unread ?: null" wire:navigate>
-                        {{ __('Inbox') }}
-                    </flux:sidebar.item>
-                    <flux:sidebar.item icon="rectangle-stack" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
-                        {{ __('My listings') }}
-                    </flux:sidebar.item>
-                    <flux:sidebar.item icon="plus-circle" :href="route('listings.create')" :current="request()->routeIs('listings.create')" wire:navigate>
-                        {{ __('Post an ad') }}
-                    </flux:sidebar.item>
-                    <flux:sidebar.item icon="magnifying-glass" :href="route('listings.browse', 'near-me')">
-                        {{ __('Browse listings') }}
-                    </flux:sidebar.item>
+                @php($unread = app(\App\Modules\Messaging\Contracts\Inbox::class)->unreadCount((int) auth()->id()))
+                <flux:sidebar.group class="grid">
+                    <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')">{{ __('Overview') }}</flux:sidebar.item>
+                    <flux:sidebar.item icon="plus-circle" :href="route('listings.create')" :current="request()->routeIs('listings.create')">{{ __('Post an ad') }}</flux:sidebar.item>
                 </flux:sidebar.group>
+                <flux:sidebar.group :heading="__('My activity')" class="grid">
+                    <flux:sidebar.item icon="rectangle-stack" :href="route('listings.mine')" :current="request()->routeIs('listings.mine', 'listings.edit')">{{ __('My posts') }}</flux:sidebar.item>
+                    <flux:sidebar.item icon="chat-bubble-left-right" :href="route('inbox')" :current="request()->routeIs('inbox')" :badge="$unread ?: null">{{ __('Messages') }}</flux:sidebar.item>
+                    <flux:sidebar.item icon="heart" :href="route('saved.index')" :current="request()->routeIs('saved.*')">{{ __('Saved') }}</flux:sidebar.item>
+                    <flux:sidebar.item icon="bell-alert" :href="route('alerts.index')" :current="request()->routeIs('alerts.*')">{{ __('Alerts') }}</flux:sidebar.item>
+                    <flux:sidebar.item icon="ticket" :href="route('tickets.mine')" :current="request()->routeIs('tickets.mine')">{{ __('My tickets') }}</flux:sidebar.item>
+                </flux:sidebar.group>
+                <flux:sidebar.group :heading="__('Grow')" class="grid">
+                    <flux:sidebar.item icon="microphone" :href="route('radio-ads.index')" :current="request()->routeIs('radio-ads.*')">{{ __('Radio ads') }}</flux:sidebar.item>
+                    <flux:sidebar.item icon="building-storefront" :href="route('businesses.mine')" :current="request()->routeIs('businesses.*')">{{ __('My business') }}</flux:sidebar.item>
+                    <flux:sidebar.item icon="inbox-arrow-down" :href="route('leads.index')" :current="request()->routeIs('leads.*')">{{ __('Customer requests') }}</flux:sidebar.item>
+                    <flux:sidebar.item icon="calendar-days" :href="route('tickets.organiser')" :current="request()->routeIs('tickets.organiser', 'tickets.attendees')">{{ __('Sell event tickets') }}</flux:sidebar.item>
+                    @if (auth()->user()->activeProPlan())
+                        <flux:sidebar.item icon="identification" :href="route('pro.edit')" :current="request()->routeIs('pro.*')">{{ __('My public page') }}</flux:sidebar.item>
+                    @endif
+                    <flux:sidebar.item icon="credit-card" :href="route('billing.index')" :current="request()->routeIs('billing.*')">{{ __('Plans and payments') }}</flux:sidebar.item>
+                </flux:sidebar.group>
+
+                @if (auth()->user()->isStaff())
+                    <flux:sidebar.group :heading="__('Staff')" class="grid">
+                        <flux:sidebar.item icon="shield-check" href="{{ url('/admin') }}">{{ __('Admin panel') }}</flux:sidebar.item>
+                    </flux:sidebar.group>
+                @endif
             </flux:sidebar.nav>
 
             <flux:spacer />
@@ -95,6 +109,8 @@
         </flux:header>
 
         {{ $slot }}
+
+        @include('partials.radio-player')
 
         @persist('toast')
             <flux:toast.group>

@@ -129,6 +129,7 @@
                     <x-billing::posting-fee :listing-id="$listing->id" :product="$postingFee" :currency="$listing->currency" />
                 @endif
                 @if ($isOwner && $listing->status === ListingStatus::Live)
+                    <div id="promote" class="scroll-mt-32"></div>
                     <x-billing::promote-listing :listing-id="$listing->id" :currency="$listing->currency" :featured-until="$listing->featured_until" :highlighted-until="$listing->highlighted_until" :is-job="str_starts_with($category->path, 'jobs')" />
                 @endif
                 @if ($listing->type === \App\Modules\Taxonomy\Enums\ListingType::Event && $listing->status === ListingStatus::Live)
@@ -173,6 +174,9 @@
                             <p class="text-sm">{{ __('This is your ad.') }}</p>
                             @if (in_array($listing->status, [ListingStatus::Live, ListingStatus::Pending, ListingStatus::Draft, ListingStatus::Expired], true))
                                 <div class="mt-3 flex flex-col gap-2">
+                                    @if (in_array($listing->status, \App\Modules\Listings\Actions\UpdateListing::EDITABLE, true))
+                                        <flux:button icon="pencil-square" class="w-full" :href="route('listings.edit', $listing)">{{ __('Edit ad') }}</flux:button>
+                                    @endif
                                     @if ($listing->status === ListingStatus::Live)
                                         <form method="POST" action="{{ route('listings.status', $listing) }}">
                                             @csrf @method('PATCH')

@@ -56,6 +56,17 @@ class BusinessController
         ]);
     }
 
+    /** /my/business: the member's own pages and claims still being checked. */
+    public function mine(Request $request): View
+    {
+        $userId = $request->user()?->id;
+
+        return view('businesses::mine', [
+            'businesses' => Business::query()->where('owner_id', $userId)->orderBy('name')->get(),
+            'claims' => BusinessClaim::query()->where('user_id', $userId)->where('status', BusinessClaim::PENDING)->with('business')->get(),
+        ]);
+    }
+
     /** /businesses/{slug}-{id} */
     public function show(Request $request, string $business): View|RedirectResponse
     {

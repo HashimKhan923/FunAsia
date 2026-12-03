@@ -15,6 +15,7 @@ use App\Modules\Community\Contracts\Tickets;
 use App\Modules\Geo\Contracts\VisitorLocation;
 use App\Modules\Listings\Contracts\ListingDirectory;
 use App\Modules\Listings\Contracts\ListingPromoter;
+use App\Modules\Radio\Contracts\RadioAds;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -62,6 +63,11 @@ class CheckoutController
         // Event tickets: the order is held in the Community module; the organiser is paid through Connect.
         if ($request->input('product') === 'ticket') {
             return $this->startTicket($request, $gateway, $user);
+        }
+
+        // A voice ad the radio team has approved.
+        if ($request->input('product') === 'radio') {
+            return $this->startRadio($request, $gateway, $user);
         }
 
         $data = $request->validate([
@@ -157,6 +163,19 @@ class CheckoutController
         ]);
 
         return $this->toGateway($gateway, $purchase);
+    }
+
+    private function startRadio(Request $request, PaymentGateway $gateway, User $user): RedirectResponse
+    {
+        $data = $request->validate(['campaign_id' => ['required', 'integer']]);
+        $ad = app(RadioAds::class)->awaitingPayment((int) $data['campaign_id']);
+        abort_if($ad === null || $ad['owner_id'] !== $user->id, 404);
+
+        return $this->toGateway($gateway, Purchase::query()->create([
+            'user_id' => $user->id, 'kind' => 'radio', 'product' => $ad['package'],
+            'subject_type' => 'radio_ad', 'subject_id' => (int) $data['campaign_id'], 'subject_label' => $ad['label'],
+            'amount_cents' => $ad['amount_cents'], 'currency' => $ad['currency'], 'provider' => $gateway->name(),
+        ]));
     }
 
     private function toGateway(PaymentGateway $gateway, Purchase $purchase): RedirectResponse

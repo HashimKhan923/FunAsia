@@ -69,7 +69,7 @@ class ListingPageTest extends TestCase
 
         $this->actingAs($listing->user)
             ->patch(route('listings.status', $listing), ['status' => 'sold'])
-            ->assertRedirect(route('dashboard'));
+            ->assertRedirect(route('listings.mine'));
 
         $this->assertSame(ListingStatus::Sold, $listing->refresh()->status);
     }
@@ -93,7 +93,7 @@ class ListingPageTest extends TestCase
         Listing::factory()->live()->create(['title' => 'Someone else’s kettle']);
 
         $this->actingAs($mine->user)
-            ->get(route('dashboard'))
+            ->get(route('listings.mine'))
             ->assertOk()
             ->assertSee('My rice cooker')
             ->assertDontSee('Someone else’s kettle');

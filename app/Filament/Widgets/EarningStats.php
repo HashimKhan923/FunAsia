@@ -40,14 +40,8 @@ class EarningStats extends StatsOverviewWidget
             Stat::make(__('Posters who pay'), $n['posters'] > 0 ? round($n['payers'] / $n['posters'] * 100, 1).'%' : '—')
                 ->description(__(':payers of :posters people who posted', ['payers' => $n['payers'], 'posters' => $n['posters']])),
             Stat::make(__('Revenue per paying member'), $n['payers'] > 0 ? $money(array_map(fn ($c) => intdiv($c, $n['payers']), $n['revenue'])) : '—'),
-            Stat::make(__('Plus cancellations'), $n['plus_cancellations'])
-                ->description(__(':count active Plus members', ['count' => $n['plus_active']]))
-                ->color($n['plus_cancellations'] > max(1, $n['plus_active'] / 10) ? 'danger' : 'gray'),
-            Stat::make(__('Messages per Featured ad'), $n['messages_featured'])
-                ->description(__('vs :free per free ad', ['free' => $n['messages_free']])),
-            Stat::make(__('Free posters who left'), $n['lapsed'])
-                ->description(__('Posted 1–3 months ago, nothing since, never paid'))
-                ->color($n['lapsed'] > 0 ? 'warning' : 'gray'),
+            Stat::make(__('FunAsia Plus members'), $n['plus_active'])
+                ->description(__(':count cancelled this month', ['count' => $n['plus_cancellations']])),
         ];
     }
 

@@ -34,6 +34,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use UnitEnum;
 
 /**
  * The moderation queue (master plan, sections 6 and 9).
@@ -44,7 +45,9 @@ class ListingResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShieldCheck;
 
-    protected static ?string $navigationLabel = 'Moderation';
+    protected static string|UnitEnum|null $navigationGroup = 'Posts';
+
+    protected static ?string $navigationLabel = 'Posts';
 
     protected static ?string $modelLabel = 'ad';
 

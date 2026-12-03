@@ -17,6 +17,7 @@ use Filament\Schemas\Components\Form;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use UnitEnum;
 
 /**
  * Prices, free limits and offers, changed without a code change (super admins only).
@@ -30,13 +31,15 @@ class SiteSettingsPage extends Page
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
 
-    protected static ?string $navigationLabel = 'Site settings';
+    protected static string|UnitEnum|null $navigationGroup = 'Settings';
 
-    protected static ?string $title = 'Site settings';
+    protected static ?string $navigationLabel = 'Prices and limits';
+
+    protected static ?string $title = 'Prices and limits';
 
     protected static ?string $slug = 'site-settings';
 
-    protected static ?int $navigationSort = 90;
+    protected static ?int $navigationSort = 1;
 
     /** @var array<string, mixed> */
     public ?array $data = [];

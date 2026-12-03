@@ -5,8 +5,8 @@
 @endphp
 
 <div class="mx-auto w-full max-w-3xl">
-    <flux:heading size="xl" level="1">{{ __('Post an ad') }}</flux:heading>
-    <flux:text class="mt-1">{{ __('Free for individuals. It takes about a minute.') }}</flux:text>
+    <flux:heading size="xl" level="1">{{ $listingId ? __('Edit your ad') : __('Post an ad') }}</flux:heading>
+    <flux:text class="mt-1">{{ $listingId ? __('After you save, our team checks the changes before they go live.') : __('Free for individuals. It takes about a minute.') }}</flux:text>
 
     {{-- Progress --}}
     <nav aria-label="{{ __('Progress') }}" class="mt-6">
@@ -33,6 +33,17 @@
             <flux:text class="mt-1">
                 {{ __('Ads with clear photos get more replies. Up to :count photos; location data is removed from every photo.', ['count' => config('funasia.listings.photos.max_count')]) }}
             </flux:text>
+
+            @if ($this->currentPhotos->isNotEmpty())
+                <ul class="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-5">
+                    @foreach ($this->currentPhotos as $saved)
+                        <li class="relative" wire:key="saved-{{ $saved->id }}">
+                            <img src="{{ $saved->thumbUrl() }}" alt="" class="aspect-square w-full rounded-md object-cover">
+                            <button type="button" wire:click="removeCurrentPhoto({{ $saved->id }})" class="absolute end-1 top-1 rounded-full bg-black/70 p-1 text-white hover:bg-black" aria-label="{{ __('Remove photo :n', ['n' => $loop->iteration]) }}"><flux:icon.x-mark variant="micro" /></button>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
 
             <label class="mt-4 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[var(--radius-card)] border-2 border-dashed border-zinc-300 px-6 py-10 text-center transition hover:border-brand-red/60 focus-within:border-brand-red dark:border-zinc-700">
                 <flux:icon.camera class="size-8 text-brand-red dark:text-brand-coral" />
@@ -71,14 +82,14 @@
             <flux:heading size="lg" level="2">{{ __('Describe it') }}</flux:heading>
 
             <div class="mt-4 grid gap-4 sm:grid-cols-2">
-                <flux:select wire:model.live="rootCategoryId" :label="__('Category')">
+                <flux:select wire:model.live="rootCategoryId" :label="__('Category')" :disabled="$listingId !== null">
                     <option value="">{{ __('Choose…') }}</option>
                     @foreach ($this->roots as $root)
                         <option value="{{ $root->id }}">{{ __($root->name) }}</option>
                     @endforeach
                 </flux:select>
 
-                <flux:select wire:model.live="categoryId" :label="__('Subcategory')" :disabled="$rootCategoryId === null">
+                <flux:select wire:model.live="categoryId" :label="__('Subcategory')" :disabled="$rootCategoryId === null || $listingId !== null">
                     <option value="">{{ __('Choose…') }}</option>
                     @foreach ($this->subcategories as $sub)
                         <option value="{{ $sub->id }}">{{ __($sub->name) }}</option>
@@ -230,11 +241,11 @@
 
             @if ($step < 3)
                 <flux:button wire:click="next" variant="primary" icon-trailing="arrow-right" wire:loading.attr="disabled" wire:target="photos,next">
-                    {{ $step === 1 && $photos === [] ? __('Continue without photos') : __('Continue') }}
+                    {{ $step === 1 && $photos === [] && $listingId === null ? __('Continue without photos') : __('Continue') }}
                 </flux:button>
             @else
                 <flux:button wire:click="submit" variant="primary" icon="check" wire:loading.attr="disabled" wire:target="submit">
-                    <span wire:loading.remove wire:target="submit">{{ __('Publish ad') }}</span>
+                    <span wire:loading.remove wire:target="submit">{{ $listingId ? __('Save changes') : __('Publish ad') }}</span>
                     <span wire:loading wire:target="submit">{{ __('Publishing…') }}</span>
                 </flux:button>
             @endif

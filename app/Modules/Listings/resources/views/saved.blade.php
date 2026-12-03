@@ -1,10 +1,10 @@
 @inject('presenter', 'App\Modules\Listings\Support\ListingPresenter')
 
-<x-layouts::public :title="__('Saved ads')">
-    <x-page-hero compact icon="heart" tone="rose" :title="__('Saved ads')">
+<x-layouts::app :title="__('Saved ads')">
+    <x-portal-heading icon="heart" tone="rose" :title="__('Saved ads')">
         {{ __('Ads you tapped the heart on. Sold or expired ads drop off this list.') }}
-    </x-page-hero>
-    <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+    </x-portal-heading>
+    <div class="max-w-7xl pb-10">
 
         @if ($listings->isEmpty())
             <div class="mt-8 flex flex-col items-center gap-3 rounded-3xl border border-dashed border-zinc-300 bg-white p-10 text-center dark:border-zinc-700 dark:bg-zinc-950">
@@ -20,4 +20,4 @@
             </ul>
         @endif
     </div>
-</x-layouts::public>
+</x-layouts::app>

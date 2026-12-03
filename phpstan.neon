@@ -27,3 +27,4 @@ parameters:
         - app/Modules/Billing/Database/Migrations
         - app/Modules/Legal/Database/Migrations
         - app/Modules/Sponsors/Database/Migrations
+        - app/Modules/Radio/Database/Migrations

@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('businesses', [BusinessController::class, 'index'])->name('businesses.index');
 
 Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('my/business', [BusinessController::class, 'mine'])->name('businesses.mine');
     Route::get('businesses/new', [BusinessController::class, 'create'])->name('businesses.create');
     Route::post('businesses', [BusinessController::class, 'store'])->middleware('throttle:10,1')->name('businesses.store');
     Route::get('businesses/{business}/edit', [BusinessController::class, 'edit'])->whereNumber('business')->name('businesses.edit');

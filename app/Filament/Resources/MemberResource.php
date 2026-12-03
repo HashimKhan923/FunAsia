@@ -20,6 +20,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use UnitEnum;
 
 /**
  * Members: find anyone, suspend or ban them, verify an email by hand. Staff roles can only
@@ -33,11 +34,13 @@ class MemberResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUsers;
 
+    protected static string|UnitEnum|null $navigationGroup = 'People';
+
     protected static ?string $navigationLabel = 'Members';
 
     protected static ?string $modelLabel = 'member';
 
-    protected static ?int $navigationSort = 30;
+    protected static ?int $navigationSort = 1;
 
     /** May the signed-in staff member act on this account? */
     public static function canActOn(User $member): bool

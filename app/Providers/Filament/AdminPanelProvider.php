@@ -4,19 +4,20 @@ namespace App\Providers\Filament;
 
 use App\Filament\Pages\SiteSettingsPage;
 use App\Filament\Widgets\EarningStats;
-use App\Modules\Listings\Filament\Widgets\ModerationStats;
+use App\Filament\Widgets\RevenueBySource;
+use App\Filament\Widgets\WaitingForYou;
 use Filament\Enums\ThemeMode;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use Filament\Navigation\NavigationGroup;
 use Filament\Navigation\NavigationItem;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\Support\Icons\Heroicon;
-use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -57,6 +58,7 @@ class AdminPanelProvider extends PanelProvider
             ->discoverResources(in: app_path('Modules/Legal/Filament/Resources'), for: 'App\\Modules\\Legal\\Filament\\Resources')
             ->discoverResources(in: app_path('Modules/Sponsors/Filament/Resources'), for: 'App\\Modules\\Sponsors\\Filament\\Resources')
             ->discoverResources(in: app_path('Modules/Billing/Filament/Resources'), for: 'App\\Modules\\Billing\\Filament\\Resources')
+            ->discoverResources(in: app_path('Modules/Radio/Filament/Resources'), for: 'App\\Modules\\Radio\\Filament\\Resources')
             // Members, activity log (app level: they span every module)
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
             ->pages([
@@ -64,9 +66,19 @@ class AdminPanelProvider extends PanelProvider
                 SiteSettingsPage::class,
             ])
             ->widgets([
-                ModerationStats::class,
+                WaitingForYou::class,
                 EarningStats::class,
-                AccountWidget::class,
+                RevenueBySource::class,
+            ])
+            ->sidebarCollapsibleOnDesktop()
+            ->navigationGroups([
+                NavigationGroup::make('Posts'),
+                NavigationGroup::make('Radio'),
+                NavigationGroup::make('Earnings'),
+                NavigationGroup::make('Directory'),
+                NavigationGroup::make('People'),
+                NavigationGroup::make('Settings')->collapsed(),
+                NavigationGroup::make('Legal and safety')->collapsed(),
             ])
             ->navigationItems([
                 NavigationItem::make('View site')

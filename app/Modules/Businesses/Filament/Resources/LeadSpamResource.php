@@ -14,6 +14,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use UnitEnum;
 
 /** "No charge for spam": leads a business reported as fake; confirming refunds a lead credit. */
 class LeadSpamResource extends Resource
@@ -24,9 +25,11 @@ class LeadSpamResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShieldExclamation;
 
-    protected static ?string $navigationLabel = 'Lead spam reports';
+    protected static string|UnitEnum|null $navigationGroup = 'Legal and safety';
 
-    protected static ?int $navigationSort = 12;
+    protected static ?string $navigationLabel = 'Refund requests on leads';
+
+    protected static ?int $navigationSort = 3;
 
     public static function getNavigationBadge(): ?string
     {

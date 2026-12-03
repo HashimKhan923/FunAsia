@@ -14,6 +14,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use UnitEnum;
 
 /** "This is my business" claims, approved by staff after checking the evidence. */
 class BusinessClaimResource extends Resource
@@ -22,9 +23,11 @@ class BusinessClaimResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedKey;
 
+    protected static string|UnitEnum|null $navigationGroup = 'Directory';
+
     protected static ?string $navigationLabel = 'Business claims';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 2;
 
     public static function getNavigationBadge(): ?string
     {

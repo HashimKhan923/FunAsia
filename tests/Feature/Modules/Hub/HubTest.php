@@ -94,10 +94,11 @@ class HubTest extends TestCase
     }
 
     #[Test]
-    public function weather_is_us_only_and_survives_outages(): void
+    public function weather_covers_both_countries_and_survives_outages(): void
     {
         Http::fake([
             'api.weather.gov/points/*' => Http::response(['properties' => ['forecast' => 'https://api.weather.gov/gridpoints/FWD/1,1/forecast']]),
+            'api.weather.gc.ca/*' => Http::response('down', 503),
             'api.weather.gov/gridpoints/*' => Http::response(['properties' => ['periods' => [
                 ['name' => 'Tonight', 'temperature' => 48, 'temperatureUnit' => 'F', 'shortForecast' => 'Clear', 'icon' => 'https://api.weather.gov/icons/x', 'isDaytime' => false],
             ]]]),

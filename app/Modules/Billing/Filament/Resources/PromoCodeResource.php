@@ -17,6 +17,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use UnitEnum;
 
 /** "Listen and earn": codes read out on FunAsia radio. Members enter them at /redeem. */
 class PromoCodeResource extends Resource
@@ -27,9 +28,11 @@ class PromoCodeResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRadio;
 
+    protected static string|UnitEnum|null $navigationGroup = 'Radio';
+
     protected static ?string $navigationLabel = 'Radio codes';
 
-    protected static ?int $navigationSort = 12;
+    protected static ?int $navigationSort = 4;
 
     public static function form(Schema $schema): Schema
     {

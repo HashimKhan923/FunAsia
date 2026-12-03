@@ -183,6 +183,17 @@ return [
                 'other' => ['USD' => 300, 'CAD' => 400],
             ],
         ],
+        // Voice ads on FunAsia Radio: price per week (cents). Staff approve the recording before
+        // the customer pays. `studio_fee`: FunAsia writes and records the voice.
+        'radio' => [
+            'packages' => [
+                'starter' => ['label' => 'Starter', 'spots' => 10, 'price' => ['USD' => 14900, 'CAD' => 19900]],
+                'standard' => ['label' => 'Standard', 'spots' => 25, 'price' => ['USD' => 29900, 'CAD' => 39900]],
+                'premium' => ['label' => 'Premium', 'spots' => 50, 'price' => ['USD' => 49900, 'CAD' => 66900]],
+            ],
+            'studio_fee' => ['USD' => 9900, 'CAD' => 12900],
+            'max_upload_kb' => 10 * 1024,
+        ],
         // Event ticketing (Stripe Connect): the buyer pays a service fee per paid ticket;
         // the ticket price goes straight to the organiser. Free tickets cost nothing.
         'tickets' => [

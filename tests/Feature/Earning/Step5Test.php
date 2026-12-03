@@ -159,7 +159,7 @@ class Step5Test extends TestCase
         }
 
         $this->assertSame(4.0, ListingStats::lift($listing->fresh(), DB::table('listing_views')->pluck('views', 'day')->map(fn ($v) => (int) $v)->all()));
-        $this->actingAs($user)->get(route('dashboard'))->assertOk()->assertSee('Featured: 4× more views than the week before');
+        $this->actingAs($user)->get(route('listings.mine'))->assertOk()->assertSee('Featured: 4× more views than the week before');
     }
 
     #[Test]
@@ -172,7 +172,7 @@ class Step5Test extends TestCase
         DB::table('listing_views')->insert(['listing_id' => $listing->id, 'day' => now()->toDateString(), 'views' => 50]);
 
         $this->assertNull(ListingStats::lift($listing->fresh(), [now()->toDateString() => 50]));
-        $this->actingAs($user)->get(route('dashboard'))->assertOk()->assertDontSee('more views than the week before');
+        $this->actingAs($user)->get(route('listings.mine'))->assertOk()->assertDontSee('more views than the week before');
     }
 
     // ------------------------------------------------------------ Radio bundle

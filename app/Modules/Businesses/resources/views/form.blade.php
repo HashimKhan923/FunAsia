@@ -10,11 +10,11 @@
     $chosenLanguages = old('languages', $business->languages ?? []);
 @endphp
 
-<x-layouts::public :title="$editing ? __('Edit :name', ['name' => $business->name]) : __('Add your business')">
-    <x-page-hero compact icon="building-storefront" tone="teal" :title="$editing ? __('Edit details') : __('Add your business')">
+<x-layouts::app :title="$editing ? __('Edit :name', ['name' => $business->name]) : __('Add your business')">
+    <x-portal-heading icon="building-storefront" tone="teal" :title="$editing ? __('Edit details') : __('Add your business')">
         {{ __('Free for every business and association. Takes two minutes.') }}
-    </x-page-hero>
-    <div class="mx-auto max-w-2xl px-4 py-10 sm:px-6">
+    </x-portal-heading>
+    <div class="max-w-2xl pb-10">
 
         @if ($errors->any())
             <div class="mt-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300">{{ __('Please fix the highlighted fields.') }}</div>
@@ -93,4 +93,4 @@
             </div>
         </form>
     </div>
-</x-layouts::public>
+</x-layouts::app>

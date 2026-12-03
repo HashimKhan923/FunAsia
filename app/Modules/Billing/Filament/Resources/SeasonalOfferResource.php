@@ -18,6 +18,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use UnitEnum;
 
 /** Seasonal offers: a Boost Pack gives double (or triple) credits for a few days. */
 class SeasonalOfferResource extends Resource
@@ -28,9 +29,11 @@ class SeasonalOfferResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedGift;
 
+    protected static string|UnitEnum|null $navigationGroup = 'Earnings';
+
     protected static ?string $navigationLabel = 'Seasonal offers';
 
-    protected static ?int $navigationSort = 13;
+    protected static ?int $navigationSort = 3;
 
     public static function form(Schema $schema): Schema
     {

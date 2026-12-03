@@ -96,7 +96,7 @@ class EarningTest extends TestCase
         $this->actingAs($owner)->get($url)->assertOk(); // the owner's own visits don't count
 
         $this->actingAs($buyer)->get('/saved')->assertOk()->assertSee('Dining table for six');
-        $this->actingAs($owner)->get('/dashboard')->assertOk()
+        $this->actingAs($owner)->get('/my/posts')->assertOk()
             ->assertSee('1 view')->assertSee('1 message')->assertSee('1 save')->assertSee('1 of 5 live ads');
     }
 

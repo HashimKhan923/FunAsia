@@ -66,15 +66,27 @@ class ListingController
         ]);
     }
 
-    /** Owner closes their own ad: mark as sold or remove it. */
+    /** Owner closes their own ad (sold, removed) or renews an expired one. */
     public function updateStatus(Request $request, Listing $listing, ChangeListingStatus $change): RedirectResponse
     {
         Gate::authorize('update', $listing);
 
+        // Only an expired post (already reviewed once) can go live again this way; others must not skip review.
+        $allowed = [ListingStatus::Sold->value, ListingStatus::Removed->value];
+        if ($listing->status === ListingStatus::Expired) {
+            $allowed[] = ListingStatus::Live->value;
+        }
         $validated = $request->validate([
-            'status' => ['required', Rule::in([ListingStatus::Sold->value, ListingStatus::Removed->value])],
+            'status' => ['required', Rule::in($allowed)],
         ]);
         $to = ListingStatus::from($validated['status']);
+
+        if ($to === ListingStatus::Live) {
+            $problem = $this->renewalProblem($listing);
+            if ($problem !== null) {
+                return redirect()->route('listings.mine')->with('status', $problem);
+            }
+        }
 
         try {
             $change->handle($listing, $to, $request->user()?->id, 'Changed by owner');
@@ -82,8 +94,26 @@ class ListingController
             return back()->with('status', __('This ad can no longer be changed.'));
         }
 
-        return redirect()->route('dashboard')->with('status', $to === ListingStatus::Sold
-            ? __('Marked ":title" as sold.', ['title' => $listing->title])
-            : __('Removed ":title".', ['title' => $listing->title]));
+        return redirect()->route('listings.mine')->with('status', match ($to) {
+            ListingStatus::Sold => __('Marked ":title" as sold.', ['title' => $listing->title]),
+            ListingStatus::Live => __('":title" is live again.', ['title' => $listing->title]),
+            default => __('Removed ":title".', ['title' => $listing->title]),
+        });
+    }
+
+    /** Renewing is free, within the member's live-ad limit and free professional allowance. */
+    private function renewalProblem(Listing $listing): ?string
+    {
+        $owner = $listing->user;
+        $open = Listing::query()->where('user_id', $owner->id)->whereIn('status', [ListingStatus::Pending, ListingStatus::Live])->count();
+        if ($open >= $owner->liveAdLimit()) {
+            return __('You already have :count live ads, your limit. Mark one as sold or upgrade to FunAsia Plus.', ['count' => $open]);
+        }
+        $category = $this->presenter->category($listing->category_id);
+        if ($category !== null && app(PostingFees::class)->required($owner, $category, $listing->id) !== null) {
+            return __('You have used your free posts in this category. Post it again to pay for a new posting.');
+        }
+
+        return null;
     }
 }

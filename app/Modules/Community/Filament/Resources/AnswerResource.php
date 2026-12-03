@@ -11,6 +11,7 @@ use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use UnitEnum;
 
 class AnswerResource extends Resource
 {
@@ -18,9 +19,11 @@ class AnswerResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChatBubbleLeftEllipsis;
 
+    protected static string|UnitEnum|null $navigationGroup = 'Posts';
+
     protected static ?string $navigationLabel = 'Answers';
 
-    protected static ?int $navigationSort = 7;
+    protected static ?int $navigationSort = 4;
 
     public static function table(Table $table): Table
     {

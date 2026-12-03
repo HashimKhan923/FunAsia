@@ -6,6 +6,7 @@ use App\Modules\Geo\Contracts\VisitorLocation;
 use App\Modules\Hub\Models\NewsItem;
 use App\Modules\Hub\Services\Radio;
 use App\Modules\Hub\Services\Rates;
+use App\Modules\Radio\Contracts\Stations;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
@@ -41,8 +42,8 @@ class HubController
         ]);
     }
 
-    public function radio(Radio $radio): View
+    public function radio(Radio $radio, Stations $desk): View
     {
-        return view('hub::radio', ['stations' => $radio->stations()]);
+        return view('hub::radio', ['stations' => $radio->stations(), 'ad' => $desk->adForPlayer(), 'shows' => $desk->today()]);
     }
 }

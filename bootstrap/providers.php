@@ -9,6 +9,7 @@ use App\Modules\Hub\HubServiceProvider;
 use App\Modules\Legal\LegalServiceProvider;
 use App\Modules\Listings\ListingsServiceProvider;
 use App\Modules\Messaging\MessagingServiceProvider;
+use App\Modules\Radio\RadioServiceProvider;
 use App\Modules\Sponsors\SponsorsServiceProvider;
 use App\Modules\Taxonomy\TaxonomyServiceProvider;
 use App\Modules\Trust\TrustServiceProvider;
@@ -26,6 +27,7 @@ return [
     LegalServiceProvider::class,
     ListingsServiceProvider::class,
     MessagingServiceProvider::class,
+    RadioServiceProvider::class,
     SponsorsServiceProvider::class,
     TaxonomyServiceProvider::class,
     TrustServiceProvider::class,

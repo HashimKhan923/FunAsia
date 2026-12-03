@@ -28,6 +28,7 @@ use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use UnitEnum;
 
 /** The sponsorship slot builder: who shows where, when, to which country or hub. */
 class PlacementResource extends Resource
@@ -38,9 +39,11 @@ class PlacementResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMegaphone;
 
-    protected static ?string $navigationLabel = 'Placements';
+    protected static string|UnitEnum|null $navigationGroup = 'Earnings';
 
-    protected static ?int $navigationSort = 11;
+    protected static ?string $navigationLabel = 'Website ads';
+
+    protected static ?int $navigationSort = 2;
 
     public static function form(Schema $schema): Schema
     {

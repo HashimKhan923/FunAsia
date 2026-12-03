@@ -28,7 +28,9 @@ Route::get('/', [BrowseController::class, 'home'])->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
+    Route::get('my/posts', [DashboardController::class, 'posts'])->name('listings.mine');
     Route::get('post', PostListing::class)->name('listings.create');
+    Route::get('my/posts/{listing}/edit', PostListing::class)->whereNumber('listing')->name('listings.edit');
     Route::patch('listings/{listing}/status', [ListingController::class, 'updateStatus'])->name('listings.status');
 
     // Company, landlord and dealer page editor (pro packs).

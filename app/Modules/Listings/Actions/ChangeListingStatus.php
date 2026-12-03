@@ -63,8 +63,12 @@ class ChangeListingStatus
 
                 // Going live (first time or a renewal) restarts the clock.
                 $firstTime = $listing->published_at === null;
-                $listing->published_at = now();
-                $listing->expires_at = now()->addDays($expiryDays);
+                // An approved edit keeps the post's place and end date (it must not work as a free bump).
+                $edited = $from === ListingStatus::Pending && ! $firstTime && $listing->expires_at?->isFuture();
+                if (! $edited) {
+                    $listing->published_at = now();
+                    $listing->expires_at = now()->addDays($expiryDays);
+                }
 
                 DB::afterCommit(fn () => ListingWentLive::dispatch($listing->id, $listing->user_id, $firstTime, $listing->metro_id));
             }

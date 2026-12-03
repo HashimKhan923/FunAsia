@@ -6,6 +6,7 @@ use App\Models\StaffActivity;
 use App\Models\User;
 use App\Modules\Billing\Contracts\PaymentGateway;
 use App\Modules\Billing\Models\Purchase;
+use App\Modules\Radio\Contracts\RadioAds;
 use RuntimeException;
 
 /**
@@ -23,7 +24,10 @@ class RefundPurchase
             throw new RuntimeException(__('Only paid purchases that were not refunded yet can be refunded.'));
         }
 
-        $this->gateway->refund($purchase);
+        // Paid by cash, cheque or transfer: staff return the money themselves.
+        if ($purchase->provider !== 'offline') {
+            $this->gateway->refund($purchase);
+        }
         if ($purchase->isPlan()) {
             $this->gateway->cancelSubscription($purchase);
         }
@@ -35,6 +39,10 @@ class RefundPurchase
             'refunded_by' => $staff->id,
             'canceled_at' => $purchase->isPlan() ? now() : $purchase->canceled_at,
         ])->save();
+
+        if ($purchase->kind === 'radio') {
+            app(RadioAds::class)->refunded($purchase->subject_id);
+        }
 
         StaffActivity::record('refunded', "Refunded {$purchase->amount()} to {$purchase->user?->email} ({$purchase->label()})", $purchase);
     }

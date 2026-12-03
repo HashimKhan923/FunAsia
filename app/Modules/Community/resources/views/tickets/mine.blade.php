@@ -1,8 +1,8 @@
-<x-layouts::public :title="__('My tickets')">
-    <x-page-hero compact icon="ticket" tone="rose" :title="__('My tickets')">
+<x-layouts::app :title="__('My tickets')">
+    <x-portal-heading icon="ticket" tone="rose" :title="__('My tickets')">
         {{ __('Show the QR code at the door. Turn your screen brightness up.') }}
-    </x-page-hero>
-    <div class="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+    </x-portal-heading>
+    <div class="max-w-3xl pb-10">
 
         @if (session('status'))
             <div class="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">{{ session('status') }}</div>
@@ -42,4 +42,4 @@
             @endforelse
         </div>
     </div>
-</x-layouts::public>
+</x-layouts::app>

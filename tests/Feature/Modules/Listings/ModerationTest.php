@@ -119,7 +119,7 @@ class ModerationTest extends TestCase
             fn (ListingRejected $n) => $n->reason === RejectionReason::Discriminatory);
 
         $this->actingAs($listing->user)
-            ->get(route('dashboard'))
+            ->get(route('listings.mine'))
             ->assertSee('Not approved')
             ->assertSee('Please remove the preference.');
     }

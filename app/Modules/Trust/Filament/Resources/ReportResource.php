@@ -20,6 +20,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use UnitEnum;
 
 /**
  * Reports queue (master plan, section 9: reports reviewed within 4 hours).
@@ -29,6 +30,8 @@ class ReportResource extends Resource
     protected static ?string $model = Report::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedFlag;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Posts';
 
     protected static ?string $navigationLabel = 'Reports';
 

@@ -4,6 +4,7 @@ namespace App\Modules\Listings\Filament\Resources\ListingResource\Pages;
 
 use App\Modules\Listings\Enums\ListingStatus;
 use App\Modules\Listings\Filament\Resources\ListingResource;
+use App\Modules\Listings\Filament\Widgets\ModerationStats;
 use App\Modules\Listings\Models\Listing;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\Tabs\Tab;
@@ -15,7 +16,12 @@ class ListListings extends ListRecords
 
     public function getTitle(): string
     {
-        return __('Moderation');
+        return __('Posts');
+    }
+
+    protected function getHeaderWidgets(): array
+    {
+        return [ModerationStats::class];
     }
 
     /**

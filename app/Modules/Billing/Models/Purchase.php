@@ -75,6 +75,9 @@ class Purchase extends Model
         if ($this->kind === 'lead') {
             return __('Customer lead');
         }
+        if ($this->kind === 'radio') {
+            return __('Radio ad');
+        }
         if ($this->kind === 'ticket') {
             return __('Event tickets');
         }

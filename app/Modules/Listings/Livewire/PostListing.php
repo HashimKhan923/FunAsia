@@ -10,9 +10,11 @@ use App\Modules\Geo\Data\CityData;
 use App\Modules\Listings\Actions\ChangeListingStatus;
 use App\Modules\Listings\Actions\CreateListing;
 use App\Modules\Listings\Actions\StoreListingPhotos;
+use App\Modules\Listings\Actions\UpdateListing;
 use App\Modules\Listings\Data\NewListingData;
 use App\Modules\Listings\Enums\ListingStatus;
 use App\Modules\Listings\Models\Listing;
+use App\Modules\Listings\Models\ListingPhoto;
 use App\Modules\Listings\Support\ListingPresenter;
 use App\Modules\Listings\Support\PostingFees;
 use App\Modules\Taxonomy\Contracts\CategorySchema;
@@ -22,11 +24,14 @@ use App\Modules\Taxonomy\Enums\AttributeType;
 use App\Modules\Taxonomy\Enums\ListingType;
 use Closure;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
@@ -44,6 +49,8 @@ use Livewire\WithFileUploads;
  * @property-read list<CityData> $cityResults
  * @property-read CityData|null $city
  * @property-read bool $hasPrice
+ * @property-read Listing|null $editing
+ * @property-read Collection<int, ListingPhoto> $currentPhotos
  */
 #[Title('Post an ad')]
 class PostListing extends Component
@@ -53,6 +60,13 @@ class PostListing extends Component
     public const STEPS = [1 => 'Photos', 2 => 'Details', 3 => 'Review'];
 
     public int $step = 1;
+
+    /** Set when the owner edits an existing post. */
+    #[Locked]
+    public ?int $listingId = null;
+
+    /** @var list<int> saved photos the owner took out while editing */
+    public array $removedPhotos = [];
 
     /** @var array<int, TemporaryUploadedFile> */
     public array $photos = [];
@@ -76,9 +90,56 @@ class PostListing extends Component
     /** @var array<string, mixed> */
     public array $details = [];
 
-    public function mount(VisitorLocation $location): void
+    public function mount(VisitorLocation $location, ?Listing $listing = null): void
     {
         $this->cityId = $location->city()?->id;
+
+        if ($listing?->exists) {
+            $this->startEditing($listing);
+
+            return;
+        }
+
+        // /post?type=jobs opens with the category chosen.
+        foreach ($this->roots as $root) {
+            if ($root->path === request()->query('type')) {
+                $this->rootCategoryId = $root->id;
+            }
+        }
+    }
+
+    private function startEditing(Listing $listing): void
+    {
+        Gate::authorize('update', $listing);
+        abort_unless(in_array($listing->status, UpdateListing::EDITABLE, true), 404);
+
+        $this->listingId = $listing->id;
+        $this->categoryId = $listing->category_id;
+        $this->rootCategoryId = $this->category()?->parentId;
+        $this->title = $listing->title;
+        $this->description = (string) $listing->description;
+        $this->price = $listing->price_cents === null ? '' : rtrim(rtrim(number_format($listing->price_cents / 100, 2, '.', ''), '0'), '.');
+        $this->cityId = $listing->city_id;
+        $this->details = $listing->details ?? [];
+    }
+
+    #[Computed]
+    public function editing(): ?Listing
+    {
+        return $this->listingId ? Listing::query()->where('user_id', auth()->id())->find($this->listingId) : null;
+    }
+
+    /** @return Collection<int, ListingPhoto> */
+    #[Computed]
+    public function currentPhotos(): Collection
+    {
+        return $this->editing?->photos()->whereNotIn('id', $this->removedPhotos)->get() ?? new Collection;
+    }
+
+    public function removeCurrentPhoto(int $id): void
+    {
+        $this->removedPhotos[] = $id;
+        unset($this->currentPhotos);
     }
 
     // ---- Options for the form ------------------------------------------------
@@ -197,6 +258,12 @@ class PostListing extends Component
         $user = auth()->user();
         abort_if($user === null, 403);
 
+        if ($this->listingId !== null) {
+            $this->saveEdit($storePhotos, $presenter);
+
+            return;
+        }
+
         // Free members keep 5 ads live or in review at once; FunAsia Plus raises it to 25.
         $open = Listing::query()->where('user_id', $user->id)->whereIn('status', [ListingStatus::Pending, ListingStatus::Live])->count();
         if ($open >= $user->liveAdLimit()) {
@@ -253,6 +320,37 @@ class PostListing extends Component
         session()->flash('celebrate', $listing->status !== ListingStatus::Draft);
 
         // A full page load, so the ad page plays its entrance and the confetti.
+        $this->redirect($presenter->url($listing));
+    }
+
+    private function saveEdit(StoreListingPhotos $storePhotos, ListingPresenter $presenter): void
+    {
+        $listing = $this->editing;
+        abort_if($listing === null || ! in_array($listing->status, UpdateListing::EDITABLE, true), 404);
+        if ($listing->category_id !== $this->categoryId) {
+            throw ValidationException::withMessages(['categoryId' => __('The category cannot be changed. Post a new ad instead.')]);
+        }
+
+        DB::transaction(function () use ($listing, $storePhotos) {
+            $update = app(UpdateListing::class);
+            $update->handle(
+                $listing,
+                $this->title,
+                $this->description,
+                $this->hasPrice && $this->price !== '' ? (int) round((float) $this->price * 100) : null,
+                (int) $this->cityId,
+                $this->normalisedDetails(),
+                array_map('intval', $this->removedPhotos),
+            );
+            $storePhotos->handle($listing, array_values($this->photos));
+            $update->resubmit($listing, $listing->user_id);
+        });
+
+        session()->flash('status', match ($listing->status) {
+            ListingStatus::Live => __('Your changes are live.'),
+            ListingStatus::Draft => __('Your changes are saved.'),
+            default => __('Saved. Your ad will be back once our team has checked the changes.'),
+        });
         $this->redirect($presenter->url($listing));
     }
 

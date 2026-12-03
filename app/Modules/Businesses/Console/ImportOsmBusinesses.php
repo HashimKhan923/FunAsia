@@ -54,6 +54,9 @@ class ImportOsmBusinesses extends Command
 
     public function handle(GeoDirectory $geo): int
     {
+        // A big hub's answer is tens of MB of JSON, more than the 128 MB many hosts give PHP.
+        ini_set('memory_limit', '1G');
+
         $slugs = (array) $this->option('metro');
         $metros = array_filter($geo->metros(), fn (MetroData $m) => $slugs === [] || in_array($m->slug, $slugs, true));
         if ($this->option('rotate')) {

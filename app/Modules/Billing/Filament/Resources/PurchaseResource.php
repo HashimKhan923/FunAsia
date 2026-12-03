@@ -18,6 +18,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Throwable;
+use UnitEnum;
 
 /** Every purchase, subscription and ticket sale. Admins look things up; super admins refund. */
 class PurchaseResource extends Resource
@@ -28,13 +29,15 @@ class PurchaseResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBanknotes;
 
+    protected static string|UnitEnum|null $navigationGroup = 'Earnings';
+
     protected static ?string $navigationLabel = 'Payments';
 
-    protected static ?int $navigationSort = 20;
+    protected static ?int $navigationSort = 1;
 
     public static function table(Table $table): Table
     {
-        $kinds = ['boost' => 'Boost', 'pack' => 'Credit pack', 'posting' => 'Posting fee', 'plan' => 'Business plan', 'membership' => 'FunAsia Plus', 'pro' => 'Pro pack', 'lead' => 'Lead', 'ticket' => 'Tickets'];
+        $kinds = ['boost' => 'Boost', 'pack' => 'Credit pack', 'posting' => 'Posting fee', 'plan' => 'Business plan', 'membership' => 'FunAsia Plus', 'pro' => 'Pro pack', 'lead' => 'Lead', 'ticket' => 'Tickets', 'radio' => 'Radio ad'];
 
         return $table
             ->modifyQueryUsing(fn (Builder $query) => $query->with('user'))
