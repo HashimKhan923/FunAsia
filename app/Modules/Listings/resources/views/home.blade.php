@@ -7,6 +7,13 @@
     $near = $scope->type === 'nearby';
     $where = $near ? 'near-me' : 'us';
     $km = $city?->usesKilometres() ?? false;
+    // Hero banners after the first (the tagline): [photo, title, gold last line, text, button, link, second button, link]
+    $banners = [
+        ['page-jobs', __('Find work'), __('near you'), __('Full-time, part-time and weekend jobs from local employers. Hiring? Post a job in a minute.'), __('See jobs'), route('listings.category', [$where, 'jobs']), __('Post a job'), route('listings.create', ['type' => 'jobs'])],
+        ['page-housing', __('A place to'), __('call home'), __('Rooms, apartments and roommates, with your address kept private until you share it.'), __('See homes'), route('listings.category', [$where, 'housing']), __('List a room'), route('listings.create', ['type' => 'housing'])],
+        ['page-for-sale', __('Buy and sell'), __('close by'), __('Furniture, phones, cars and more. Chat safely here before you meet.'), __('See what is for sale'), route('listings.category', [$where, 'for-sale']), __('Sell something'), route('listings.create', ['type' => 'for-sale'])],
+        ['page-directory', __('Local businesses,'), __('services and events'), __('Find a shop, hire a pro or plan your weekend. Own a business? List it free.'), __('Open the directory'), route('businesses.index'), __('See events'), route('community.events')],
+    ];
     $popular = [
         ['label' => __('Rooms'), 'path' => 'housing/rooms-roommates'],
         ['label' => __('Jobs'), 'path' => 'jobs'],
@@ -48,27 +55,52 @@
 
 <x-layouts::public :title="__('Bringing The Community Together')">
     {{-- ============================ Hero: a photo of the visitor's city ============================ --}}
-    <section class="relative isolate overflow-hidden bg-zinc-900">
+    <section class="relative isolate overflow-hidden bg-zinc-900" x-data="heroSlider({{ count($banners) + 1 }})" aria-roledescription="carousel" aria-label="{{ __('What you can do on FunAsia') }}"
+             x-on:mouseenter="hold = true" x-on:mouseleave="hold = false"
+             x-on:touchstart.passive="touch($event)" x-on:touchend.passive="swipe($event)">
         <img src="{{ asset('images/photos/'.$heroPhoto.'.webp') }}" alt="" fetchpriority="high"
              class="fa-ken-burns absolute inset-0 -z-20 size-full object-cover">
+        @foreach ($banners as [$photo])
+            {{-- Loaded after the page is ready, so the first banner stays fast --}}
+            <img x-bind:src="ready ? @js(asset('images/photos/'.$photo.'.webp')) : null" alt="" x-bind:class="i === {{ $loop->iteration }} ? 'opacity-100' : 'opacity-0'"
+                 class="absolute inset-0 -z-20 size-full object-cover opacity-0 transition-opacity duration-1000">
+        @endforeach
         <div class="absolute inset-0 -z-10 bg-gradient-to-r from-zinc-950/90 via-zinc-950/60 to-zinc-950/10"></div>
         <div class="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-zinc-950/70 to-transparent"></div>
 
         <div class="mx-auto grid max-w-7xl gap-10 px-4 pb-32 pt-14 text-white sm:px-6 sm:pt-20 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:pb-36">
           <div class="min-w-0">
-            <p data-hero-fade class="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-sm font-medium ring-1 ring-white/25 backdrop-blur">
-                <span class="fa-live-dot size-2 rounded-full bg-brand-saffron"></span>
-                {{ __('Your local community across the US and Canada') }}
-            </p>
+            {{-- All banners share one grid cell, so the search box below never moves --}}
+            <div class="grid items-end">
+                <div class="transition duration-500 [grid-area:1/1]" x-bind:class="i === 0 || 'pointer-events-none opacity-0'" x-bind:inert="i !== 0" role="group" aria-roledescription="slide">
+                    <p data-hero-fade class="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-sm font-medium ring-1 ring-white/25 backdrop-blur">
+                        <span class="fa-live-dot size-2 rounded-full bg-brand-saffron"></span>
+                        {{ __('Your local community across the US and Canada') }}
+                    </p>
 
-            <h1 class="font-display mt-5 max-w-4xl text-[2.6rem] leading-[1.05] drop-shadow-lg sm:text-6xl lg:text-7xl">
-                <span data-hero-title class="block">{{ __('Bringing The Community') }}</span>
-                <span data-hero-fade class="block bg-gradient-to-r from-brand-saffron via-amber-300 to-brand-orange fa-sheen bg-clip-text pb-2 text-transparent">{{ __('Together') }}</span>
-            </h1>
+                    <h1 class="font-display mt-5 max-w-4xl text-[2.6rem] leading-[1.05] drop-shadow-lg sm:text-6xl lg:text-7xl">
+                        <span data-hero-title class="block">{{ __('Bringing The Community') }}</span>
+                        <span data-hero-fade class="block bg-gradient-to-r from-brand-saffron via-amber-300 to-brand-orange fa-sheen bg-clip-text pb-2 text-transparent">{{ __('Together') }}</span>
+                    </h1>
 
-            <p data-hero-fade class="mt-5 max-w-2xl text-lg text-white/85 sm:text-xl">
-                {{ __('Jobs, rooms, things for sale, events and local businesses, from people near you.') }}
-            </p>
+                    <p data-hero-fade class="mt-5 max-w-2xl text-lg text-white/85 sm:text-xl">
+                        {{ __('Jobs, rooms, things for sale, events and local businesses, from people near you.') }}
+                    </p>
+                </div>
+                @foreach ($banners as [, $title, $gold, $text, $cta, $url, $cta2, $url2])
+                    <div class="pointer-events-none opacity-0 transition duration-500 [grid-area:1/1]" x-bind:class="{ 'pointer-events-none opacity-0': i !== {{ $loop->iteration }} }" inert x-bind:inert="i !== {{ $loop->iteration }}" role="group" aria-roledescription="slide">
+                        <h2 class="font-display max-w-4xl text-[2.6rem] leading-[1.05] drop-shadow-lg sm:text-6xl lg:text-7xl">
+                            <span class="block">{{ $title }}</span>
+                            <span class="block text-brand-saffron">{{ $gold }}</span>
+                        </h2>
+                        <p class="mt-5 max-w-2xl text-lg text-white/85 sm:text-xl">{{ $text }}</p>
+                        <div class="mt-5 flex flex-wrap gap-3">
+                            <a href="{{ $url }}" class="fa-press rounded-xl bg-brand-saffron px-5 py-2.5 font-semibold text-zinc-900 transition hover:bg-white">{{ $cta }}</a>
+                            <a href="{{ $url2 }}" class="fa-press rounded-xl border border-white/50 px-5 py-2.5 font-semibold transition hover:border-white hover:bg-white/15">{{ $cta2 }}</a>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
 
             {{-- Search card --}}
             <form data-hero-fade action="{{ route('listings.browse', 'near-me') }}" method="GET" role="search"
@@ -96,6 +128,19 @@
                     <a href="{{ route('listings.category', array_values([$where, ...explode('/', $chip['path'])])) }}"
                        class="fa-press rounded-full bg-white/15 px-3 py-1 font-medium ring-1 ring-white/25 backdrop-blur transition hover:bg-white hover:text-brand-red">{{ $chip['label'] }}</a>
                 @endforeach
+            </div>
+
+            <div class="mt-6 flex items-center gap-1" x-cloak>
+                <button type="button" x-on:click="go(i - 1)" class="rounded-full p-2 text-white/80 transition hover:bg-white/15 hover:text-white" aria-label="{{ __('Previous banner') }}"><flux:icon.chevron-left variant="mini" /></button>
+                @for ($n = 0; $n <= count($banners); $n++)
+                    <button type="button" x-on:click="go({{ $n }})" class="group flex h-9 items-center px-1" aria-label="{{ __('Banner :n', ['n' => $n + 1]) }}" x-bind:aria-current="i === {{ $n }}">
+                        <span class="h-1.5 rounded-full transition-all duration-500" x-bind:class="i === {{ $n }} ? 'w-9 bg-brand-saffron' : 'w-4 bg-white/50 group-hover:bg-white'"></span>
+                    </button>
+                @endfor
+                <button type="button" x-on:click="go(i + 1)" class="rounded-full p-2 text-white/80 transition hover:bg-white/15 hover:text-white" aria-label="{{ __('Next banner') }}"><flux:icon.chevron-right variant="mini" /></button>
+                <button type="button" x-on:click="playing = ! playing" class="rounded-full p-2 text-white/80 transition hover:bg-white/15 hover:text-white" x-bind:aria-label="playing ? @js(__('Pause banners')) : @js(__('Play banners'))">
+                    <flux:icon.pause variant="micro" x-show="playing" /><flux:icon.play variant="micro" x-show="! playing" />
+                </button>
             </div>
           </div>
 

@@ -65,4 +65,15 @@ class HomeAdsTest extends TestCase
         $this->get('/news')->assertOk()->assertDontSee('role="search"', false);
         $this->get('/businesses')->assertOk()->assertDontSee('placeholder="Search jobs', false);
     }
+
+    #[Test]
+    public function the_hero_shows_five_banners_with_one_search_box(): void
+    {
+        $html = (string) $this->get('/')->assertOk()->assertSee('heroSlider(5)', false)
+            ->assertSee('See jobs')->assertSee('See homes')->assertSee('Sell something')->assertSee('Open the directory')->getContent();
+
+        $this->assertSame(5, substr_count($html, 'aria-roledescription="slide"'));
+        $this->assertSame(1, substr_count($html, 'role="search"'));
+        $this->assertSame(1, substr_count($html, '<h1'));
+    }
 }

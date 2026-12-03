@@ -1,8 +1,10 @@
 import { initMotion } from './motion';
+import { heroSlider } from './hero';
 import { locationPicker } from './location';
 import { radioPlayer, keepRadioPlayingAcrossPages } from './radio';
 
 document.addEventListener('alpine:init', () => {
+    window.Alpine.data('heroSlider', heroSlider);
     window.Alpine.data('locationPicker', locationPicker);
     window.Alpine.data('radioPlayer', radioPlayer);
 });

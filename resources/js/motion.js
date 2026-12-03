@@ -26,7 +26,9 @@ const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
 function heroIntro(root) {
     root.querySelectorAll('[data-hero-title]').forEach((el) => {
         const split = SplitText.create(el, { type: 'words', mask: 'words' });
-        gsap.from(split.words, { yPercent: 110, opacity: 0, duration: 0.9, ease: 'power4.out', stagger: 0.06, delay: 0.15 });
+        gsap.from(split.words, { yPercent: 110, opacity: 0, duration: 0.9, ease: 'power4.out', stagger: 0.06, delay: 0.15,
+            onComplete: () => split.revert(), // the mask would cut off the tails of g and y
+        });
     });
 
     gsap.from(root.querySelectorAll('[data-hero-fade]'), {
