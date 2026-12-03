@@ -78,4 +78,9 @@ class AuthenticationTest extends TestCase
 
         $this->assertGuest();
     }
+
+    public function test_login_page_offers_email_and_password_only(): void
+    {
+        $this->get(route('login'))->assertOk()->assertSee('name="password"', false)->assertDontSee('passkey');
+    }
 }
