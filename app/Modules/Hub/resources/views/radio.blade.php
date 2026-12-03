@@ -25,29 +25,8 @@
                 <p class="mx-auto mt-2 max-w-md text-white/85">{{ __('Our stations are getting ready to go on air. Check back soon.') }}</p>
             </div>
         @else
-            <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                @foreach ($stations as $station)
-                    <li data-reveal>
-                        <button type="button" x-data x-on:click="$dispatch('radio-play', @js(['id' => $station['id'], 'name' => $station['name'], 'stream' => $station['stream'], 'logo' => $station['logo'], 'ad' => $ad]))"
-                                class="fa-card group flex w-full items-center gap-4 rounded-2xl border border-zinc-200 bg-white p-5 text-start dark:border-zinc-800 dark:bg-zinc-950">
-                            <span class="relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-brand-gradient font-display text-3xl text-white">
-                                {{ mb_strtoupper(mb_substr($station['name'], 0, 1)) }}
-                                @if ($station['logo'])
-                                    <img src="{{ $station['logo'] }}" alt="" loading="lazy" class="absolute inset-0 size-full bg-white object-contain p-1" onerror="this.remove()">
-                                @endif
-                            </span>
-                            <span class="min-w-0 flex-1">
-                                <span class="block truncate text-lg font-semibold transition group-hover:text-brand-red">{{ $station['name'] }}</span>
-                                @if ($station['genre'])<span class="block truncate text-sm text-zinc-500">{{ $station['genre'] }}</span>@endif
-                                @if ($station['description'])<span class="mt-1 block text-xs text-zinc-500">{{ $station['description'] }}</span>@endif
-                            </span>
-                            <span class="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-red text-white shadow-md shadow-brand-red/30 transition group-hover:scale-110">
-                                <flux:icon.play variant="solid" class="size-5" />
-                            </span>
-                        </button>
-                    </li>
-                @endforeach
-            </ul>
+            <h2 class="font-display text-3xl">{{ __('Many voices. One community.') }}</h2>
+            <x-hub::stations :stations="$stations" class="mt-5" />
         @endif
 
         @if ($shows !== [])
@@ -65,9 +44,12 @@
             </ul>
         @endif
 
-        <div class="mt-12 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-brand-gradient p-6 text-white">
-            <div><p class="font-display text-2xl">{{ __('Put your voice ad on FunAsia Radio') }}</p><p class="text-sm text-white/90">{{ __('Upload a recording or let us record it. You pay only after approval.') }}</p></div>
-            <a href="{{ route('radio-ads.info') }}" class="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-brand-red">{{ __('How it works and prices') }}</a>
-        </div>
+        @if ($presenters !== [])
+            <h2 class="mt-12 font-display text-3xl">{{ __('The voices of FunAsia') }}</h2>
+            <p class="mt-2 text-zinc-600 dark:text-zinc-300">{{ __('Call the studio and say hello:') }} <a href="tel:{{ config('funasia.contact.studio_phone') }}" class="font-semibold text-brand-red dark:text-brand-coral">{{ config('funasia.contact.studio_phone') }}</a></p>
+            <x-hub::presenters :shows="$presenters" class="mt-5" />
+        @endif
     </div>
+
+    <x-hub::advertise class="mt-8" />
 </x-layouts::public>

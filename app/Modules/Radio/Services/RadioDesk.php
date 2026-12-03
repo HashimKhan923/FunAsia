@@ -33,6 +33,22 @@ class RadioDesk implements RadioAds, Stations
         ];
     }
 
+    public function presenters(): array
+    {
+        $list = [];
+        $shows = RadioShow::query()->where('is_active', true)->whereNotNull('photo_path')->whereNotNull('host')
+            ->whereHas('station', fn ($q) => $q->where('is_active', true))->get()
+            ->sortBy(fn (RadioShow $s) => [$s->isOnAir() ? 0 : 1, (int) ($s->days[0] ?? 8), $s->starts_at]);
+        foreach ($shows as $show) {
+            $list[] = [
+                'title' => $show->title, 'host' => (string) $show->host, 'photo' => (string) $show->photoUrl(),
+                'days' => $show->daysLabel(), 'time' => $show->timeLabel(), 'zone' => now($show->timezone)->format('T'), 'on_air' => $show->isOnAir(),
+            ];
+        }
+
+        return $list;
+    }
+
     public function today(): array
     {
         $list = [];
@@ -43,7 +59,7 @@ class RadioDesk implements RadioAds, Stations
             }
             $list[] = [
                 'title' => $show->title, 'host' => $show->host, 'station' => (string) $show->station?->name,
-                'time' => date('g:i A', (int) strtotime($show->starts_at)).' – '.date('g:i A', (int) strtotime($show->ends_at)),
+                'time' => $show->timeLabel(),
                 'zone' => now($show->timezone)->format('T'), 'on_air' => $show->isOnAir(), 'description' => $show->description,
             ];
         }

@@ -44,6 +44,6 @@ class HubController
 
     public function radio(Radio $radio, Stations $desk): View
     {
-        return view('hub::radio', ['stations' => $radio->stations(), 'ad' => $desk->adForPlayer(), 'shows' => $desk->today()]);
+        return view('hub::radio', ['stations' => $radio->stations(), 'presenters' => $desk->presenters(), 'shows' => $desk->today()]);
     }
 }

@@ -14,6 +14,8 @@ use App\Modules\Listings\Enums\ListingStatus;
 use App\Modules\Listings\Livewire\PostListing;
 use App\Modules\Listings\Models\Listing;
 use App\Modules\Radio\Filament\Resources\RadioCampaignResource\Pages\ListRadioCampaigns;
+use App\Modules\Radio\Filament\Resources\RadioShowResource\Pages\ManageRadioShows;
+use App\Modules\Radio\Filament\Resources\RadioStationResource\Pages\ManageRadioStations;
 use App\Modules\Radio\Models\RadioCampaign;
 use App\Modules\Radio\Models\RadioShow;
 use App\Modules\Radio\Models\RadioStation;
@@ -218,5 +220,31 @@ class PortalsAndRadioTest extends TestCase
         $moderator = User::factory()->create()->assignRole(User::ROLE_MODERATOR);
         $this->actingAs($moderator)->get('/admin/radio-campaigns')->assertForbidden();
         $this->actingAs($moderator)->get('/admin')->assertOk();
+    }
+
+    #[Test]
+    public function radio_is_empty_until_an_admin_adds_it_and_gone_when_deleted(): void
+    {
+        Storage::fake('public');
+        $radioLink = 'href="'.route('hub.radio').'"';
+        $this->get('/')->assertOk()->assertDontSee($radioLink, false)->assertDontSee('Listen live')->assertDontSee('The voices of FunAsia');
+        $this->get('/radio')->assertOk()->assertSee('coming soon');
+
+        Filament::setCurrentPanel('admin');
+        $admin = User::factory()->create()->assignRole(User::ROLE_ADMIN);
+        $station = ['name' => 'Community Talk', 'genre' => '100.1 FM', 'stream' => 'https://stream.example.test/talk', 'sort' => 1, 'is_active' => true];
+        Livewire::actingAs($admin)->test(ManageRadioStations::class)->callAction('create', [...$station, 'stream' => 'http://plain.example.test'])->assertHasActionErrors(['stream']);
+        Livewire::test(ManageRadioStations::class)->callAction('create', $station)->assertHasNoActionErrors();
+        $record = RadioStation::query()->firstOrFail();
+        Livewire::test(ManageRadioShows::class)->callAction('create', [
+            'radio_station_id' => $record->id, 'title' => 'Morning Talk', 'host' => 'Sam Lee', 'photo_path' => UploadedFile::fake()->image('sam.jpg'),
+            'days' => [1, 2, 3, 4, 5], 'starts_at' => '07:00', 'ends_at' => '10:00', 'timezone' => 'America/Chicago', 'is_active' => true,
+        ])->assertHasNoActionErrors();
+
+        $this->get('/')->assertSee($radioLink, false)->assertSee('Listen live to Community Talk')->assertSee('The voices of FunAsia')->assertSee('Sam Lee');
+
+        Livewire::test(ManageRadioStations::class)->callTableAction('delete', $record);
+        $this->assertSame(0, RadioShow::query()->count());
+        $this->get('/')->assertDontSee($radioLink, false)->assertDontSee('Listen live')->assertDontSee('Sam Lee');
     }
 }

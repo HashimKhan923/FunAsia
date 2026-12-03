@@ -22,11 +22,11 @@
         {{-- Wide image banner ads; several rotate every 6 seconds. Always labelled. --}}
         <div {{ $attributes->merge(['class' => 'relative']) }}
              x-data="{ i: 0, n: {{ $placements->count() }}, init() { if (this.n > 1 && ! window.matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => this.i = (this.i + 1) % this.n, 6000) } }">
-            <div class="relative overflow-hidden rounded-2xl shadow-lg shadow-zinc-900/10 ring-1 ring-zinc-200/70 dark:ring-zinc-800">
+            <div class="relative grid overflow-hidden rounded-2xl shadow-lg shadow-zinc-900/10 ring-1 ring-zinc-200/70 dark:ring-zinc-800">
                 @foreach ($placements as $p)
                     <a href="{{ $p->clickUrl() }}" rel="sponsored noopener" target="_blank" aria-label="{{ $p->disclosure() }}: {{ $p->advertiser }} – {{ $p->headline }}"
                        x-show="i === {{ $loop->index }}" x-transition.opacity.duration.500ms @if (! $loop->first) x-cloak @endif
-                       class="group block">
+                       class="group block [grid-area:1/1]">
                         @if ($p->imageUrl())
                             <img src="{{ $p->imageUrl() }}" alt="{{ $p->headline }}" loading="lazy" class="aspect-[3/1] w-full object-cover sm:aspect-[6/1]">
                         @else

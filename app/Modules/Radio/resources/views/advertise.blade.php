@@ -23,6 +23,13 @@
             @endforeach
         </ul>
         <p class="mt-4 text-sm text-zinc-600 dark:text-zinc-300">{{ __('Need a recording? We write and record the voice for :price, once per ad.', ['price' => $money(config('funasia.billing.radio.studio_fee')[$currency])]) }} {{ __('Prices in :currency.', ['currency' => $currency]) }}</p>
-        <p class="mt-2 text-sm text-zinc-600 dark:text-zinc-300">{{ __('Not allowed: alcohol, tobacco, gambling, dating, adult content, payday loans, crypto schemes, and religious or political promotion.') }}</p>
+        <div class="mt-10 flex flex-wrap items-center justify-between gap-4 border-y border-zinc-200 py-6 dark:border-zinc-800">
+            <div><p class="text-lg font-semibold">{{ __('Want a plan across radio, website and events?') }}</p><p class="text-zinc-600 dark:text-zinc-300">{{ __('Talk to our sales team.') }}</p></div>
+            <div class="flex flex-wrap gap-2">
+                <flux:button icon="phone" href="tel:{{ config('funasia.contact.sales_phone') }}">{{ config('funasia.contact.sales_phone') }}</flux:button>
+                <flux:button icon="envelope" href="mailto:{{ config('funasia.contact.sales_email') }}">{{ config('funasia.contact.sales_email') }}</flux:button>
+            </div>
+        </div>
+        <p class="mt-6 text-sm text-zinc-600 dark:text-zinc-300">{{ __('Not allowed: alcohol, tobacco, gambling, dating, adult content, payday loans, crypto schemes, and religious or political promotion.') }}</p>
     </div>
 </x-layouts::public>

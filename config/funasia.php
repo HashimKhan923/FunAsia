@@ -25,6 +25,16 @@ return [
         'fr' => ['name' => 'French', 'native' => 'Français'],
     ],
 
+    /* Public contact details and links (from funasia.net). */
+    'contact' => [
+        'studio_phone' => '972-235-5555',
+        'sales_phone' => '469-424-3188',
+        'sales_email' => 'sales@funasia.net',
+        'instagram' => 'https://www.instagram.com/funasia_radio/',
+        'app_store' => 'https://apps.apple.com/us/app/bigfan-tv/id620324506',
+        'google_play' => 'https://play.google.com/store/apps/details?id=mobapp.at.FunAsia&hl=en_US',
+    ],
+
     'metros' => ['dallas'],
 
     'default_metro' => 'dallas',

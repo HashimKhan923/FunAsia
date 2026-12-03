@@ -9,6 +9,7 @@ use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\CheckboxList;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -16,6 +17,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use UnitEnum;
@@ -53,6 +55,8 @@ class RadioShowResource extends Resource
             $time('starts_at', __('Starts')),
             $time('ends_at', __('Ends')),
             TextInput::make('description')->maxLength(300)->columnSpanFull(),
+            FileUpload::make('photo_path')->label(__('Presenter photo'))->image()->imageEditor()->disk('public')->directory('radio/hosts')->maxSize(2048)->columnSpanFull()
+                ->helperText(__('Shows with a photo appear on the home page.')),
             Toggle::make('is_active')->label(__('On the site'))->default(true),
         ]);
     }
@@ -62,6 +66,7 @@ class RadioShowResource extends Resource
         return $table
             ->defaultSort('starts_at')
             ->columns([
+                ImageColumn::make('photo_path')->label('')->disk('public')->circular(),
                 TextColumn::make('title')->searchable()->weight('bold')->description(fn (RadioShow $record) => $record->host),
                 TextColumn::make('station.name'),
                 TextColumn::make('days')->state(fn (RadioShow $record) => implode(', ', array_map(fn ($d) => substr(RadioShow::DAYS[(int) $d] ?? '', 0, 3), $record->days))),

@@ -17,7 +17,7 @@
 
     <div class="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {{-- Weather --}}
-        <div data-reveal class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-sky-400 to-indigo-500 p-5 text-white shadow-lg shadow-sky-500/20">
+        <div data-reveal class="relative overflow-hidden rounded-2xl bg-zinc-900 p-5 text-white">
             <p class="text-sm font-medium text-white/80">{{ __('Weather') }}</p>
             @if ($now)
                 <p class="font-display mt-1 text-5xl">{{ $now['temperature'] }}°<span class="text-2xl">{{ $now['unit'] }}</span></p>

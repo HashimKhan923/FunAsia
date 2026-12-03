@@ -19,7 +19,8 @@
         [route('listings.category', [$browseIn, 'for-sale']), 'shopping-bag', __('For sale'), request()->is('*/for-sale*')],
         [route('community.events'), 'calendar-days', __('Events'), request()->routeIs('community.events', 'tickets.*')],
         [route('businesses.index'), 'building-storefront', __('Directory'), request()->routeIs('businesses.*', 'quotes.*', 'leads.*')],
-        [route('hub.radio'), 'radio', __('Radio'), request()->routeIs('hub.radio')],
+        // Only when an admin has added a station (admin → Radio → Stations).
+        ...(app(\App\Modules\Hub\Services\Radio::class)->stations() !== [] ? [[route('hub.radio'), 'radio', __('Radio'), request()->routeIs('hub.radio')]] : []),
         [route('hub.news'), 'newspaper', __('News'), request()->routeIs('hub.news')],
         [route('community.festivals'), 'calendar', __('Holidays'), request()->routeIs('community.festivals')],
     ];
@@ -101,6 +102,10 @@
                     @endif
                 @endauth
 
+                <x-hub::listen class="fa-press inline-flex shrink-0 items-center gap-2 rounded-lg bg-brand-saffron px-3 py-2 text-sm font-semibold text-zinc-900 transition hover:bg-amber-300 sm:px-4">
+                    <flux:icon.play variant="micro" /> <span class="max-sm:sr-only">{{ __('Listen live') }}</span>
+                </x-hub::listen>
+
                 <flux:button variant="primary" icon="plus" :href="route('listings.create')" class="shrink-0 max-md:hidden">
                     {{ __('Post an ad') }}
                 </flux:button>
@@ -149,17 +154,26 @@
             </div>
         </header>
 
-        <main id="main" class="fa-safe-bottom flex-1">
+        <main id="main" @class(['fa-safe-bottom flex-1', 'md:pb-20!' => ! request()->routeIs('home', 'hub.radio')])>
             {{ $slot }}
         </main>
 
-        <footer class="mt-20 hidden bg-zinc-900 text-zinc-300 md:block dark:bg-zinc-950">
+        <footer class="hidden bg-zinc-900 text-zinc-300 md:block dark:bg-zinc-950">
             <div class="h-1.5 bg-brand-gradient" aria-hidden="true"></div>
             <div class="mx-auto grid max-w-7xl gap-10 px-6 py-12 md:grid-cols-[1.2fr_2fr_1fr_1fr]">
                 <div class="space-y-3">
                     <p class="font-display text-3xl text-white">{{ config('app.name') }}</p>
                     <p class="text-sm">{{ __('Bringing The Community Together') }}</p>
                     <p class="text-sm text-zinc-400">{{ __('Across the United States and Canada.') }}</p>
+                    <dl class="space-y-1 pt-2 text-sm">
+                        <div class="flex gap-2"><dt class="text-zinc-500">{{ __('Studio') }}</dt><dd><a href="tel:{{ config('funasia.contact.studio_phone') }}" class="hover:text-white">{{ config('funasia.contact.studio_phone') }}</a></dd></div>
+                        <div class="flex gap-2"><dt class="text-zinc-500">{{ __('Sales') }}</dt><dd><a href="tel:{{ config('funasia.contact.sales_phone') }}" class="hover:text-white">{{ config('funasia.contact.sales_phone') }}</a></dd></div>
+                    </dl>
+                    <ul class="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                        <li><a href="{{ config('funasia.contact.instagram') }}" target="_blank" rel="noopener" class="underline hover:text-white">Instagram</a></li>
+                        <li><a href="{{ config('funasia.contact.app_store') }}" target="_blank" rel="noopener" class="underline hover:text-white">App Store</a></li>
+                        <li><a href="{{ config('funasia.contact.google_play') }}" target="_blank" rel="noopener" class="underline hover:text-white">Google Play</a></li>
+                    </ul>
                 </div>
                 <div>
                     <p class="text-sm font-semibold text-white">{{ __('Cities') }}</p>

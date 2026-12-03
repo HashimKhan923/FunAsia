@@ -1,5 +1,7 @@
 @inject('presenter', 'App\Modules\Listings\Support\ListingPresenter')
 @php
+    // Radio appears only when an admin has added a station (admin → Radio → Stations).
+    $stations = app(\App\Modules\Hub\Services\Radio::class)->stations();
     $here = $city?->name;
     // The headline types a few community cities, then lands on the visitor's own place.
     $near = $scope->type === 'nearby';
@@ -14,31 +16,34 @@
     ];
     // The icon strip under the banner: [url, icon, label, colours]
     $strip = [
-        [route('listings.category', [$where, 'jobs']), 'briefcase', __('Jobs'), 'bg-blue-100 text-blue-600 dark:bg-blue-500/15'],
-        [route('listings.category', [$where, 'housing']), 'home-modern', __('Housing'), 'bg-emerald-100 text-emerald-600 dark:bg-emerald-500/15'],
-        [route('listings.category', [$where, 'for-sale']), 'shopping-bag', __('For sale'), 'bg-orange-100 text-orange-600 dark:bg-orange-500/15'],
-        [route('listings.category', [$where, 'for-sale', 'vehicles']), 'truck', __('Cars'), 'bg-red-100 text-red-600 dark:bg-red-500/15'],
-        [route('listings.category', [$where, 'services']), 'wrench-screwdriver', __('Services'), 'bg-violet-100 text-violet-600 dark:bg-violet-500/15'],
-        [route('community.events'), 'ticket', __('Events & tickets'), 'bg-rose-100 text-rose-600 dark:bg-rose-500/15'],
-        [route('businesses.index'), 'building-storefront', __('Directory'), 'bg-teal-100 text-teal-600 dark:bg-teal-500/15'],
-        [route('hub.radio'), 'radio', __('Radio'), 'bg-indigo-100 text-indigo-600 dark:bg-indigo-500/15'],
-        [route('hub.news'), 'newspaper', __('News'), 'bg-sky-100 text-sky-600 dark:bg-sky-500/15'],
-        [route('community.festivals'), 'calendar-days', __('Holidays'), 'bg-amber-100 text-amber-600 dark:bg-amber-500/15'],
-        [route('guides.travel'), 'paper-airplane', __('Travel'), 'bg-cyan-100 text-cyan-600 dark:bg-cyan-500/15'],
-        [route('listings.browse', $where), 'squares-2x2', __('Everything'), 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200'],
+        [route('listings.category', [$where, 'jobs']), 'briefcase', __('Jobs')],
+        [route('listings.category', [$where, 'housing']), 'home-modern', __('Housing')],
+        [route('listings.category', [$where, 'for-sale']), 'shopping-bag', __('For sale')],
+        [route('listings.category', [$where, 'for-sale', 'vehicles']), 'truck', __('Cars')],
+        [route('listings.category', [$where, 'services']), 'wrench-screwdriver', __('Services')],
+        [route('community.events'), 'ticket', __('Events & tickets')],
+        [route('businesses.index'), 'building-storefront', __('Directory')],
+        ...($stations !== [] ? [[route('hub.radio'), 'radio', __('Radio')]] : []),
+        [route('hub.news'), 'newspaper', __('News')],
+        [route('community.festivals'), 'calendar-days', __('Holidays')],
+        [route('guides.travel'), 'paper-airplane', __('Travel')],
+        [route('listings.browse', $where), 'squares-2x2', __('Everything')],
     ];
     $jobType = ['full_time' => [__('Full-time'), 'bg-blue-50 text-blue-700'], 'part_time' => [__('Part-time'), 'bg-emerald-50 text-emerald-700'], 'contract' => [__('Contract'), 'bg-violet-50 text-violet-700'], 'internship' => [__('Internship'), 'bg-amber-50 text-amber-700']];
-    $avatar = ['bg-blue-600', 'bg-emerald-600', 'bg-orange-500', 'bg-violet-600', 'bg-rose-600', 'bg-teal-600'];
+    $avatar = ['bg-brand-red', 'bg-brand-orange', 'bg-zinc-800'];
     $communityTiles = [
-        ['businesses.index', 'building-storefront', __('Local directory'), __('Restaurants, shops and services near you'), 'from-sky-500 to-indigo-600'],
-        ['community.events', 'calendar-days', __('Events'), __('Concerts, meetups, festivals and more near you'), 'from-brand-red to-fuchsia-600'],
-        ['community.festivals', 'calendar-days', __('Holidays'), __('US and Canadian public holidays'), 'from-amber-400 to-orange-600'],
-        ['ask.index', 'chat-bubble-left-right', __('Ask the community'), __('Visas, housing, schools, tax: ask people who know'), 'from-emerald-500 to-teal-600'],
-        ['guides.settle-in', 'map', __('Settle in'), __('Just arrived? Your first weeks, step by step'), 'from-violet-500 to-purple-700'],
-        ['guides.students', 'academic-cap', __('Students'), __('Rooms, jobs and food from home near your campus'), 'from-cyan-500 to-blue-600'],
-        ['guides.travel', 'paper-airplane', __('Travel'), __('Travel advice for any country, airports, world clock'), 'from-rose-500 to-red-700'],
-        ['hub.podcasts', 'microphone', __('Podcasts'), __('News, money, science and culture shows'), 'from-zinc-700 to-zinc-900'],
+        ['businesses.index', 'building-storefront', __('Local directory'), __('Restaurants, shops and services near you')],
+        ['community.events', 'calendar-days', __('Events'), __('Concerts, meetups, festivals and more near you')],
+        ['community.festivals', 'calendar-days', __('Holidays'), __('US and Canadian public holidays')],
+        ['ask.index', 'chat-bubble-left-right', __('Ask the community'), __('Visas, housing, schools, tax: ask people who know')],
+        ['guides.settle-in', 'map', __('Settle in'), __('Just arrived? Your first weeks, step by step')],
+        ['guides.students', 'academic-cap', __('Students'), __('Rooms, jobs and food from home near your campus')],
+        ['guides.travel', 'paper-airplane', __('Travel'), __('Travel advice for any country, airports, world clock')],
+        ['hub.podcasts', 'microphone', __('Podcasts'), __('News, money, science and culture shows')],
     ];
+    $presenters = app(\App\Modules\Radio\Contracts\Stations::class)->presenters();
+    $flagship = $stations[0] ?? null;
+    $onAir = ($presenters[0]['on_air'] ?? false) ? $presenters[0] : null;
 @endphp
 
 <x-layouts::public :title="__('Bringing The Community Together')">
@@ -62,7 +67,7 @@
             </h1>
 
             <p data-hero-fade class="mt-5 max-w-2xl text-lg text-white/85 sm:text-xl">
-                {{ __('Jobs, rooms, things for sale, events, radio and local businesses, from people near you.') }}
+                {{ __('Jobs, rooms, things for sale, events and local businesses, from people near you.') }}
             </p>
 
             {{-- Search card --}}
@@ -94,24 +99,43 @@
             </div>
           </div>
 
-            {{-- Live numbers: their own column, so they never run into the search bar --}}
-            <div class="text-white lg:max-w-xs lg:pb-2 lg:text-end xl:max-w-sm">
-                <dl data-hero-fade class="flex gap-6 text-sm lg:justify-end">
+            {{-- FunAsia Radio: what is on air, one tap to play --}}
+            @if ($flagship)
+                <x-hub::listen :station="$flagship" data-hero-fade class="fa-press group w-full overflow-hidden rounded-3xl bg-white text-start text-zinc-900 shadow-2xl shadow-black/40 sm:w-80 dark:bg-zinc-900 dark:text-zinc-100">
+                    <span class="relative block aspect-[4/3] overflow-hidden bg-zinc-800">
+                        <img src="{{ $onAir['photo'] ?? asset('images/photos/card-radio.webp') }}" alt="" class="size-full object-cover object-top transition duration-700 group-hover:scale-105">
+                        <span class="absolute start-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-brand-red px-3 py-1 text-xs font-semibold text-white"><span class="fa-live-dot size-1.5 rounded-full bg-white"></span>{{ __('On air') }}</span>
+                        <span class="absolute inset-x-0 bottom-0 flex h-16 items-end gap-1 bg-gradient-to-t from-zinc-950/80 to-transparent px-4 pb-2" aria-hidden="true">
+                            @foreach ([40, 70, 55, 90, 35, 65, 80, 45, 60, 30, 75, 50, 85, 40, 65, 55, 70, 35] as $h)
+                                <span class="fa-eq flex-1 rounded-full bg-brand-saffron" style="animation-delay: -{{ $loop->index / 7 }}s; animation-duration: {{ 0.7 + ($loop->index % 4) / 8 }}s"></span>
+                            @endforeach
+                        </span>
+                    </span>
+                    <span class="flex items-center gap-4 p-4">
+                        <span class="min-w-0 flex-1">
+                            <span class="block truncate text-lg font-semibold">{{ $onAir['title'] ?? $flagship['name'] }}</span>
+                            <span class="block truncate text-sm text-zinc-500 dark:text-zinc-400">{{ $onAir ? __('with :name', ['name' => $onAir['host']]).' · '.$flagship['genre'] : $flagship['genre'] }}</span>
+                        </span>
+                        <span class="flex size-14 shrink-0 items-center justify-center rounded-full bg-brand-red text-white shadow-lg shadow-brand-red/40 transition group-hover:scale-110"><flux:icon.play variant="solid" class="size-6" /></span>
+                    </span>
+                </x-hub::listen>
+            @else
+                <dl data-hero-fade class="flex gap-6 text-sm lg:justify-end lg:pb-2 lg:text-end">
                     <div><dd class="font-display text-2xl" data-count-to="{{ $stats['towns'] }}">{{ number_format($stats['towns']) }}</dd><dt class="text-white/70">{{ __('Towns covered') }}</dt></div>
                     <div><dd class="font-display text-2xl" data-count-to="{{ $stats['hubs'] }}">{{ number_format($stats['hubs']) }}</dd><dt class="text-white/70">{{ __('City hubs') }}</dt></div>
                     <div><dd class="font-display text-2xl" data-count-to="{{ $stats['live'] }}">{{ number_format($stats['live']) }}</dd><dt class="text-white/70">{{ __('Live ads') }}</dt></div>
                 </dl>
-            </div>
+            @endif
         </div>
     </section>
 
     {{-- ============================ Icon strip, overlapping the banner ============================ --}}
     <nav aria-label="{{ __('What are you looking for?') }}" class="relative z-10 mx-auto -mt-20 max-w-7xl px-4 sm:px-6">
-        <ul data-reveal class="grid grid-cols-4 gap-1 rounded-2xl bg-white p-2 shadow-xl shadow-zinc-900/10 ring-1 ring-zinc-200/70 sm:grid-cols-6 lg:grid-cols-12 dark:bg-zinc-950 dark:ring-zinc-800">
-            @foreach ($strip as [$url, $icon, $label, $tone])
+        <ul data-reveal class="grid grid-cols-4 gap-1 rounded-2xl bg-white p-2 shadow-xl shadow-zinc-900/10 ring-1 ring-zinc-200/70 sm:grid-cols-6 {{ count($strip) === 12 ? 'lg:grid-cols-12' : 'lg:grid-cols-11' }} dark:bg-zinc-950 dark:ring-zinc-800">
+            @foreach ($strip as [$url, $icon, $label])
                 <li>
                     <a href="{{ $url }}" class="group flex h-full flex-col items-center gap-2 rounded-xl px-1 py-3 text-center transition hover:bg-zinc-50 dark:hover:bg-zinc-900">
-                        <span class="flex size-12 items-center justify-center rounded-2xl {{ $tone }} transition group-hover:scale-110 group-hover:shadow-md"><flux:icon :icon="$icon" class="fa-hop size-6" /></span>
+                        <span class="flex size-12 items-center justify-center rounded-2xl bg-brand-red/8 text-brand-red transition group-hover:bg-brand-red group-hover:text-white dark:bg-brand-red/15 dark:text-brand-coral"><flux:icon :icon="$icon" class="fa-hop size-6" /></span>
                         <span class="text-xs font-semibold leading-tight text-zinc-700 group-hover:text-brand-red sm:text-[13px] dark:text-zinc-200">{{ $label }}</span>
                     </a>
                 </li>
@@ -119,18 +143,41 @@
         </ul>
     </nav>
 
+    {{-- ============================ Stations ============================ --}}
+    @if ($stations !== [])
+        <section aria-labelledby="stations-heading" class="mx-auto max-w-7xl px-4 pt-14 sm:px-6">
+            <div data-reveal class="flex flex-wrap items-end justify-between gap-3">
+                <h2 id="stations-heading" class="font-display text-3xl sm:text-4xl">{{ __('Many voices. One community.') }}</h2>
+                <a href="{{ route('hub.radio') }}" class="group inline-flex items-center gap-1 text-sm font-semibold text-brand-red dark:text-brand-coral">{{ __('All of FunAsia Radio') }} <flux:icon.arrow-right variant="micro" class="transition group-hover:translate-x-1" /></a>
+            </div>
+            <x-hub::stations :stations="$stations" class="mt-6" />
+        </section>
+    @endif
+
     {{-- ============================ Banner ads (admin: Placements → "Home page: top banner") ============================ --}}
     <x-sponsors::slot name="home_banner" style="banner" class="mx-auto mt-8 max-w-7xl px-4 sm:px-6" />
 
+    {{-- ============================ Presenters ============================ --}}
+    @if ($presenters !== [])
+        <section aria-labelledby="presenters-heading" class="mt-14 bg-brand-saffron/15 py-14 dark:bg-zinc-950">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6">
+                <h2 id="presenters-heading" data-reveal class="font-display text-3xl sm:text-4xl">{{ __('The voices of FunAsia') }}</h2>
+                <p data-reveal class="mt-2 text-zinc-600 dark:text-zinc-300">{{ __('Call the studio and say hello:') }} <a href="tel:{{ config('funasia.contact.studio_phone') }}" class="font-semibold text-brand-red dark:text-brand-coral">{{ config('funasia.contact.studio_phone') }}</a></p>
+                <x-hub::presenters :shows="$presenters" class="mt-6" />
+            </div>
+        </section>
+    @endif
+
     {{-- ============================ At a glance: jobs, for sale, events, news, radio, travel, businesses ============================ --}}
-    <section aria-label="{{ __('At a glance') }}" class="mx-auto max-w-7xl px-4 pt-8 sm:px-6">
+    <section aria-label="{{ __('At a glance') }}" class="mx-auto max-w-7xl px-4 pt-14 sm:px-6">
+        <h2 data-reveal class="mb-6 font-display text-3xl sm:text-4xl">{{ __('What people are posting') }}</h2>
         <div class="grid gap-5 lg:grid-cols-4">
             <div class="grid gap-5 md:grid-cols-2 lg:col-span-3 lg:grid-cols-3">
                 {{-- Jobs --}}
                 <div data-reveal class="flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-zinc-200/80 dark:bg-zinc-950 dark:ring-zinc-800">
-                    <div class="flex items-center justify-between bg-gradient-to-r from-blue-600 to-sky-500 px-4 py-2.5 text-white">
-                        <h2 class="flex items-center gap-2 font-semibold"><flux:icon.briefcase variant="mini" /> {{ __('Latest jobs') }}</h2>
-                        <a href="{{ route('listings.category', [$where, 'jobs']) }}" class="inline-flex items-center gap-0.5 text-xs font-semibold text-white/90 hover:text-white">{{ __('View all') }} <flux:icon.chevron-right variant="micro" /></a>
+                    <div class="flex items-center justify-between border-b border-zinc-100 px-4 py-3.5 dark:border-zinc-800">
+                        <h3 class="flex items-center gap-2 font-semibold"><flux:icon.briefcase variant="mini" class="text-brand-red" /> {{ __('Latest jobs') }}</h3>
+                        <a href="{{ route('listings.category', [$where, 'jobs']) }}" class="inline-flex items-center gap-0.5 text-xs font-semibold text-brand-red hover:underline dark:text-brand-coral">{{ __('View all') }} <flux:icon.chevron-right variant="micro" /></a>
                     </div>
                     <ul class="flex-1 divide-y divide-zinc-100 dark:divide-zinc-800">
                         @forelse ($jobs as $job)
@@ -141,7 +188,7 @@
                                 <a href="{{ $presenter->url($job) }}" class="group flex items-center gap-3 px-4 py-3 transition hover:bg-zinc-50 dark:hover:bg-zinc-900">
                                     <span class="flex size-10 shrink-0 items-center justify-center rounded-xl {{ $avatar[$job->id % count($avatar)] }} text-sm font-bold text-white shadow-sm">{{ mb_strtoupper(mb_substr($job->title, 0, 1)) }}</span>
                                     <span class="min-w-0 flex-1">
-                                        <span class="block truncate text-sm font-semibold group-hover:text-blue-600">{{ $job->title }}</span>
+                                        <span class="block truncate text-sm font-semibold group-hover:text-brand-red">{{ $job->title }}</span>
                                         <span class="block truncate text-xs text-zinc-500">{{ $presenter->placeName($job) }}</span>
                                     </span>
                                     @if ($type)
@@ -153,7 +200,7 @@
                             <li class="flex flex-col items-center gap-2 px-4 py-8 text-center text-sm text-zinc-500">
                                 <img src="{{ asset('images/photos/card-jobs.webp') }}" alt="" loading="lazy" class="h-20 w-full rounded-xl object-cover">
                                 {{ __('Hiring? The first job post each month is free.') }}
-                                <a href="{{ route('listings.create') }}" class="font-semibold text-blue-600">{{ __('Post a job') }}</a>
+                                <a href="{{ route('listings.create') }}" class="font-semibold text-brand-red">{{ __('Post a job') }}</a>
                             </li>
                         @endforelse
                     </ul>
@@ -161,9 +208,9 @@
 
                 {{-- For sale --}}
                 <div data-reveal class="flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-zinc-200/80 dark:bg-zinc-950 dark:ring-zinc-800">
-                    <div class="flex items-center justify-between bg-gradient-to-r from-emerald-600 to-green-500 px-4 py-2.5 text-white">
-                        <h2 class="flex items-center gap-2 font-semibold"><flux:icon.shopping-bag variant="mini" /> {{ __('For sale') }}</h2>
-                        <a href="{{ route('listings.category', [$where, 'for-sale']) }}" class="inline-flex items-center gap-0.5 text-xs font-semibold text-white/90 hover:text-white">{{ __('View all') }} <flux:icon.chevron-right variant="micro" /></a>
+                    <div class="flex items-center justify-between border-b border-zinc-100 px-4 py-3.5 dark:border-zinc-800">
+                        <h3 class="flex items-center gap-2 font-semibold"><flux:icon.shopping-bag variant="mini" class="text-brand-red" /> {{ __('For sale') }}</h3>
+                        <a href="{{ route('listings.category', [$where, 'for-sale']) }}" class="inline-flex items-center gap-0.5 text-xs font-semibold text-brand-red hover:underline dark:text-brand-coral">{{ __('View all') }} <flux:icon.chevron-right variant="micro" /></a>
                     </div>
                     <ul class="flex-1 divide-y divide-zinc-100 dark:divide-zinc-800">
                         @forelse ($forSale as $item)
@@ -177,9 +224,9 @@
                                         @endif
                                     </span>
                                     <span class="min-w-0 flex-1">
-                                        <span class="block truncate text-sm font-semibold group-hover:text-emerald-600">{{ $item->title }}</span>
+                                        <span class="block truncate text-sm font-semibold group-hover:text-brand-red">{{ $item->title }}</span>
                                         @if ($item->formattedPrice())
-                                            <span class="block text-sm font-bold text-emerald-600">{{ $item->formattedPrice() }}</span>
+                                            <span class="block text-sm font-bold text-brand-red">{{ $item->formattedPrice() }}</span>
                                         @endif
                                         <span class="block truncate text-xs text-zinc-500">{{ $presenter->placeName($item) }}</span>
                                     </span>
@@ -188,7 +235,7 @@
                         @empty
                             <li class="px-4 py-8 text-center text-sm text-zinc-500">
                                 {{ __('Sell what you no longer need. Posting is free.') }}
-                                <a href="{{ route('listings.create') }}" class="mt-1 block font-semibold text-emerald-600">{{ __('Post an ad') }}</a>
+                                <a href="{{ route('listings.create') }}" class="mt-1 block font-semibold text-brand-red">{{ __('Post an ad') }}</a>
                             </li>
                         @endforelse
                     </ul>
@@ -196,9 +243,9 @@
 
                 {{-- Events --}}
                 <div data-reveal class="flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-zinc-200/80 dark:bg-zinc-950 dark:ring-zinc-800">
-                    <div class="flex items-center justify-between bg-gradient-to-r from-rose-600 to-brand-red px-4 py-2.5 text-white">
-                        <h2 class="flex items-center gap-2 font-semibold"><flux:icon.calendar-days variant="mini" /> {{ __('Upcoming events') }}</h2>
-                        <a href="{{ route('community.events') }}" class="inline-flex items-center gap-0.5 text-xs font-semibold text-white/90 hover:text-white">{{ __('View all') }} <flux:icon.chevron-right variant="micro" /></a>
+                    <div class="flex items-center justify-between border-b border-zinc-100 px-4 py-3.5 dark:border-zinc-800">
+                        <h3 class="flex items-center gap-2 font-semibold"><flux:icon.calendar-days variant="mini" class="text-brand-red" /> {{ __('Upcoming events') }}</h3>
+                        <a href="{{ route('community.events') }}" class="inline-flex items-center gap-0.5 text-xs font-semibold text-brand-red hover:underline dark:text-brand-coral">{{ __('View all') }} <flux:icon.chevron-right variant="micro" /></a>
                     </div>
                     <ul class="flex-1 divide-y divide-zinc-100 dark:divide-zinc-800">
                         @forelse ($events as $event)
@@ -216,7 +263,7 @@
                                         @endif
                                     </span>
                                     <span class="min-w-0 flex-1">
-                                        <span class="block truncate text-sm font-semibold group-hover:text-rose-600">{{ $event->listing->title }}</span>
+                                        <span class="block truncate text-sm font-semibold group-hover:text-brand-red">{{ $event->listing->title }}</span>
                                         <span class="block truncate text-xs text-zinc-500">{{ $event->listing->place }}</span>
                                         <span class="block text-xs text-zinc-500">{{ $event->startsOn->isoFormat('ddd, D MMM') }}</span>
                                     </span>
@@ -225,19 +272,18 @@
                         @empty
                             <li class="px-4 py-8 text-center text-sm text-zinc-500">
                                 {{ __('Organising something? Post it free and sell tickets here.') }}
-                                <a href="{{ route('listings.create') }}" class="mt-1 block font-semibold text-rose-600">{{ __('Post an event') }}</a>
+                                <a href="{{ route('listings.create') }}" class="mt-1 block font-semibold text-brand-red">{{ __('Post an event') }}</a>
                             </li>
                         @endforelse
                     </ul>
                 </div>
 
-                <x-hub::news-card data-reveal />
-                <x-hub::radio-card data-reveal />
+                <x-hub::news-card data-reveal class="lg:col-span-2" />
 
                 {{-- Travel --}}
-                <a data-reveal href="{{ route('guides.travel') }}" class="fa-card group flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-zinc-200/80 dark:bg-zinc-950 dark:ring-zinc-800">
-                    <div class="flex items-center justify-between bg-gradient-to-r from-cyan-600 to-sky-500 px-4 py-2.5 text-white">
-                        <h2 class="flex items-center gap-2 font-semibold"><flux:icon.paper-airplane variant="mini" /> {{ __('Travel') }}</h2>
+                <a data-reveal href="{{ route('guides.travel') }}" class="fa-card group flex flex-col md:max-lg:col-span-2 overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-zinc-200/80 dark:bg-zinc-950 dark:ring-zinc-800">
+                    <div class="flex items-center justify-between border-b border-zinc-100 px-4 py-3.5 dark:border-zinc-800">
+                        <h3 class="flex items-center gap-2 font-semibold"><flux:icon.paper-airplane variant="mini" class="text-brand-red" /> {{ __('Travel') }}</h3>
                         <flux:icon.chevron-right variant="micro" />
                     </div>
                     <div class="relative h-36 overflow-hidden">
@@ -245,7 +291,7 @@
                         <img src="{{ asset('images/photos/card-flight.webp') }}" alt="" loading="lazy" class="absolute bottom-3 end-3 h-14 w-20 rounded-lg object-cover shadow-lg ring-2 ring-white">
                     </div>
                     <div class="p-4">
-                        <p class="font-semibold group-hover:text-cyan-600">{{ __('Plan your next trip') }}</p>
+                        <p class="font-semibold group-hover:text-brand-red">{{ __('Plan your next trip') }}</p>
                         <p class="mt-0.5 text-sm text-zinc-500">{{ __('Official travel advice for any country, your nearest airports and a world clock.') }}</p>
                     </div>
                 </a>
@@ -254,12 +300,12 @@
             {{-- Right column: join, businesses, grow --}}
             <div class="grid content-start gap-5 md:grid-cols-2 lg:grid-cols-1">
                 @guest
-                    <div data-reveal class="relative isolate overflow-hidden rounded-2xl bg-blue-700 p-5 text-white shadow-lg shadow-blue-700/20">
+                    <div data-reveal class="relative isolate overflow-hidden rounded-2xl bg-zinc-900 p-5 text-white shadow-lg">
                         <img src="{{ asset('images/photos/hub-community-sm.webp') }}" alt="" loading="lazy" class="absolute inset-0 -z-20 size-full object-cover">
-                        <div class="absolute inset-0 -z-10 bg-gradient-to-br from-blue-800/95 via-blue-700/85 to-indigo-600/40"></div>
+                        <div class="absolute inset-0 -z-10 bg-gradient-to-br from-zinc-950/95 via-zinc-900/80 to-brand-red/50"></div>
                         <p class="font-display text-2xl">{{ __('Join your community') }}</p>
                         <p class="mt-1 text-sm text-white/85">{{ __('Free alerts for new ads, saved searches, messages and a free Featured week for your first ad.') }}</p>
-                        <a href="{{ route('register') }}" class="fa-press mt-4 inline-flex rounded-xl bg-white px-4 py-2 text-sm font-bold text-blue-700 shadow hover:shadow-lg">{{ __('Sign up free') }}</a>
+                        <a href="{{ route('register') }}" class="fa-press mt-4 inline-flex rounded-xl bg-white px-4 py-2 text-sm font-bold text-brand-red shadow hover:shadow-lg">{{ __('Sign up free') }}</a>
                     </div>
                 @else
                     <div data-reveal class="relative isolate overflow-hidden rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-brand-red p-5 text-white shadow-lg shadow-orange-500/20">
@@ -274,17 +320,17 @@
                 <div data-reveal class="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-zinc-200/80 dark:bg-zinc-950 dark:ring-zinc-800">
                     <div class="flex items-center justify-between px-4 pt-4">
                         <h2 class="font-semibold">{{ __('Local businesses') }}</h2>
-                        <a href="{{ route('businesses.index') }}" class="inline-flex items-center gap-0.5 text-xs font-semibold text-teal-600 hover:underline">{{ __('View all') }} <flux:icon.chevron-right variant="micro" /></a>
+                        <a href="{{ route('businesses.index') }}" class="inline-flex items-center gap-0.5 text-xs font-semibold text-brand-red hover:underline">{{ __('View all') }} <flux:icon.chevron-right variant="micro" /></a>
                     </div>
                     <ul class="mt-2 divide-y divide-zinc-100 dark:divide-zinc-800">
                         @forelse ($businesses as $business)
                             <li>
                                 <a href="{{ $business->url }}" class="group flex items-center gap-3 px-4 py-3 transition hover:bg-zinc-50 dark:hover:bg-zinc-900">
-                                    <span class="flex size-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-teal-400 to-emerald-600 text-white shadow-sm">
+                                    <span class="flex size-12 shrink-0 items-center justify-center rounded-xl bg-brand-red/8 text-brand-red dark:bg-brand-red/15">
                                         <flux:icon :icon="$business->icon" class="size-6" />
                                     </span>
                                     <span class="min-w-0 flex-1">
-                                        <span class="flex items-center gap-1 truncate text-sm font-semibold group-hover:text-teal-600">
+                                        <span class="flex items-center gap-1 truncate text-sm font-semibold group-hover:text-brand-red">
                                             {{ $business->name }}
                                             @if ($business->isVerified)<flux:icon.check-badge variant="micro" class="shrink-0 text-sky-500" aria-label="{{ __('Verified') }}" />@endif
                                         </span>
@@ -304,12 +350,12 @@
                 </div>
 
                 {{-- Grow your business --}}
-                <a data-reveal href="{{ route('businesses.create') }}" class="fa-card group relative isolate flex items-center justify-between gap-3 overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-600 to-green-500 p-5 text-white shadow-lg shadow-emerald-600/20 md:col-span-2 lg:col-span-1">
+                <a data-reveal href="{{ route('businesses.create') }}" class="fa-card group relative isolate flex items-center justify-between gap-3 overflow-hidden rounded-2xl bg-gradient-to-br from-brand-orange to-brand-red p-5 text-white shadow-lg shadow-brand-red/20 md:col-span-2 lg:col-span-1">
                     <svg viewBox="0 0 120 60" class="absolute -bottom-1 end-0 -z-10 w-40 text-white/20" aria-hidden="true"><path d="M0 55 L25 40 L45 46 L70 24 L90 30 L118 6" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" /></svg>
                     <div>
                         <p class="font-display text-xl leading-tight">{{ __('Grow your business') }}</p>
                         <p class="mt-1 text-sm text-white/90">{{ __('List it free; customers near you find you here.') }}</p>
-                        <span class="mt-3 inline-flex items-center gap-1 rounded-lg bg-amber-300 px-3 py-1.5 text-sm font-bold text-emerald-950 transition group-hover:bg-white">{{ __('List your business') }} <flux:icon.arrow-right variant="micro" /></span>
+                        <span class="mt-3 inline-flex items-center gap-1 rounded-lg bg-white px-3 py-1.5 text-sm font-bold text-brand-red transition group-hover:bg-brand-saffron">{{ __('List your business') }} <flux:icon.arrow-right variant="micro" /></span>
                     </div>
                     <flux:icon.building-storefront class="size-16 shrink-0 text-white/90 transition group-hover:scale-110" />
                 </a>
@@ -328,14 +374,14 @@
 
     {{-- ============================ Community ============================ --}}
     <section aria-labelledby="community-heading" class="mx-auto max-w-7xl px-4 pt-16 sm:px-6">
-        <h2 id="community-heading" data-reveal class="font-display text-3xl">{{ __('Your community') }}</h2>
+        <h2 id="community-heading" data-reveal class="font-display text-3xl">{{ __('Everything else you need') }}</h2>
         <ul class="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-            @foreach ($communityTiles as [$route, $icon, $label, $hint, $gradient])
+            @foreach ($communityTiles as [$route, $icon, $label, $hint])
                 <li data-reveal>
-                    <a href="{{ route($route) }}" data-tilt class="fa-card group flex h-full flex-col gap-3 rounded-2xl bg-gradient-to-br {{ $gradient }} p-5 text-white shadow-lg">
-                        <span class="flex size-11 items-center justify-center rounded-xl bg-white/20"><flux:icon :icon="$icon" class="fa-hop size-6" /></span>
-                        <span class="text-lg font-semibold leading-tight">{{ $label }}</span>
-                        <span class="text-sm text-white/85">{{ $hint }}</span>
+                    <a href="{{ route($route) }}" class="fa-card group flex h-full flex-col gap-2 rounded-2xl border border-zinc-200 bg-white p-5 hover:border-brand-red/40 dark:border-zinc-800 dark:bg-zinc-950">
+                        <flux:icon :icon="$icon" class="fa-hop size-8 text-brand-red dark:text-brand-coral" />
+                        <span class="mt-2 text-lg font-semibold leading-tight group-hover:text-brand-red">{{ $label }}</span>
+                        <span class="text-sm text-zinc-500 dark:text-zinc-400">{{ $hint }}</span>
                     </a>
                 </li>
             @endforeach
@@ -468,4 +514,20 @@
             @endforeach
         </ul>
     </section>
+
+    {{-- ============================ The app ============================ --}}
+    <section aria-labelledby="app-heading" class="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+        <div data-reveal class="flex flex-wrap items-center justify-between gap-6 rounded-3xl bg-brand-saffron px-6 py-10 text-zinc-900 sm:px-12">
+            <div>
+                <h2 id="app-heading" class="font-display text-3xl sm:text-4xl">{{ __('Take FunAsia everywhere') }}</h2>
+                <p class="mt-2 max-w-lg">{{ __('Get the BigFan app. Free on iPhone and Android.') }}</p>
+            </div>
+            <div class="flex flex-wrap gap-3">
+                <a href="{{ config('funasia.contact.app_store') }}" target="_blank" rel="noopener" class="fa-press rounded-xl bg-zinc-900 px-6 py-3 font-semibold text-white transition hover:bg-brand-red">App Store</a>
+                <a href="{{ config('funasia.contact.google_play') }}" target="_blank" rel="noopener" class="fa-press rounded-xl bg-zinc-900 px-6 py-3 font-semibold text-white transition hover:bg-brand-red">Google Play</a>
+            </div>
+        </div>
+    </section>
+
+    <x-hub::advertise />
 </x-layouts::public>

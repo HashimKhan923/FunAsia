@@ -41,7 +41,7 @@ class RadioStationResource extends Resource
     {
         return $schema->columns(2)->components([
             TextInput::make('name')->required()->maxLength(120),
-            TextInput::make('genre')->maxLength(80)->placeholder(__('Hits, talk, news')),
+            TextInput::make('genre')->label(__('Frequency or style'))->maxLength(80)->placeholder('104.9 FM'),
             TextInput::make('stream')->label(__('Stream link'))->required()->url()->startsWith(['https://'])->maxLength(500)->columnSpanFull()
                 ->helperText(__('The direct audio link from your streaming provider. It must start with https://.')),
             TextInput::make('description')->maxLength(300)->columnSpanFull(),
